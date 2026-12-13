@@ -9,6 +9,6 @@ namespace ShopProject.Domain.DomainModels.ShoppingCarts
         public int ProductId {  get; set; }
         public int Quantity { get; set; }
         public ShoppingCart ShoppingCart { get; set; }
-        public ICollection<Product> Product {  get; set; }
+        public Product Product {  get; set; }
     }
 }

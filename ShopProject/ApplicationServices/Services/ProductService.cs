@@ -148,6 +148,7 @@ namespace ShopProject.ApplicationServices.Services
             }
 
             var product = await _productRepository.SelectProductById(id);
+        
             if (product is null)
             {
                 return ServiceResult<GetProductDto?>.NotFound("Product was not found.");

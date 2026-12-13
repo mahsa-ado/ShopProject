@@ -18,45 +18,45 @@ namespace ShopProject.Presentation.Controllers
         }
         #endregion
 
-        #region [- Put() -]
+        #region [- PutProductCategory() -]
         [HttpPut(Name = "PutProductCategory")]
-        public async Task<IActionResult> Put([FromBody] PutProductCategoryDto putProductCategoryDto)
+        public async Task<IActionResult> PutProductCategory([FromBody] PutProductCategoryDto putProductCategoryDto)
         {
             var result = await _productCategoryService.Put(putProductCategoryDto);
             return result.ToActionResult();
         }
         #endregion
 
-        #region [- Delete() -]
+        #region [- DeleteProductCategory() -]
         [HttpDelete("{id}", Name = "DeleteProductCategory")]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> DeleteProductCategory(int id)
         {
             var result = await _productCategoryService.Delete(id);
             return result.ToActionResult();
         }
         #endregion
 
-        #region [- Post() -]
+        #region [- PostProductCategory() -]
         [HttpPost(Name = "PostProductCategory")]
-        public async Task<IActionResult> Post([FromBody] PostProductCategoryDto postProductCategoryDto)
+        public async Task<IActionResult> PostProductCategory([FromBody] PostProductCategoryDto postProductCategoryDto)
         {
             var result = await _productCategoryService.Post(postProductCategoryDto);
             return result.ToActionResult();
         }
         #endregion
 
-        #region [- GetAllProductCategories() -]
-        [HttpGet(Name = "GetAllProductCategories")]
-        public async Task<IActionResult> GetAllProductCategories()
+        #region [- GetAllProductCategory() -]
+        [HttpGet(Name = "GetAllProductCategory")]
+        public async Task<IActionResult> GetAllProductCategory()
         {
             var result = await _productCategoryService.GetAllProductCategories();
             return result.ToActionResult();
         }
         #endregion
 
-        #region [- GetProductCategoryById() -]
-        [HttpGet("{id}", Name = "GetProductCategoryById")]
-        public async Task<IActionResult> GetProductCategoryById(int id)
+        #region [- GetByIdProductCategory() -]
+        [HttpGet("{id}", Name = "GetByIdProductCategory")]
+        public async Task<IActionResult> GetByIdProductCategory(int id)
         {
             var result = await _productCategoryService.GetProductCategoryById(id);
             return result.ToActionResult();

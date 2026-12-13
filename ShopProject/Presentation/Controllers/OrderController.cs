@@ -44,18 +44,18 @@ namespace ShopProject.Presentation.Controllers
         }
         #endregion 
 
-        #region [- GetOrderById() -]
-        [HttpGet("{id:int}", Name = "GetOrderById")]
-        public async Task<IActionResult> GetOrderById(int id)
+        #region [- GetByIdOrder() -]
+        [HttpGet("{id:int}", Name = "GetByIdOrder")]
+        public async Task<IActionResult> GetByIdOrder(int id)
         {
             var result = await _orderService.GetOrderById(id);
             return result.ToActionResult();
         }
         #endregion
         
-        #region [- GetAllOrders() -]
-        [HttpGet(Name = "GetAllOrders")]
-        public async Task<IActionResult> GetAllOrders()
+        #region [- GetAllOrder() -]
+        [HttpGet(Name = "GetAllOrder")]
+        public async Task<IActionResult> GetAllOrder()
         {
             var result = await _orderService.GetAllOrders();
             return result.ToActionResult();

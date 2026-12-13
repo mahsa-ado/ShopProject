@@ -30,27 +30,27 @@ namespace ShopProject.Presentation.Controllers
         }
         #endregion
 
-        #region [- Delete() -]
+        #region [- DeleteProduct() -]
         [HttpDelete("{id}",Name ="DeleteProduct")]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> DeleteProduct(int id)
         {
             var result = await _productApplicationService.Delete(id);
             return result.ToActionResult();
         }
         #endregion
 
-        #region [- Post() -]
+        #region [- PostProduct() -]
         [HttpPost(Name ="PostProduct")]
-        public  async Task<IActionResult> Post([FromBody]PostProductDto postProductDto)
+        public  async Task<IActionResult> PostProduct([FromBody]PostProductDto postProductDto)
         {
             var result = await _productApplicationService.Post(postProductDto);
             return result.ToActionResult() ;
         }
         #endregion
 
-        #region [- GetAllProducts() -]
-        [HttpGet(Name ="GetAllProducts")]
-        public async Task<IActionResult> GetAllProducts()
+        #region [- GetAllProduct() -]
+        [HttpGet(Name ="GetAllProduct")]
+        public async Task<IActionResult> GetAllProduct()
         {
             var result = await _productApplicationService.GetAllProducts();
 
@@ -58,10 +58,10 @@ namespace ShopProject.Presentation.Controllers
         }
         #endregion
 
-        #region [- GetProductById() -]
-        [HttpGet("{id}",Name = "GetProductById")]
+        #region [- GetByIdProduct() -]
+        [HttpGet("{id}",Name = "GetByIdProduct")]
 
-        public async Task<IActionResult> GetProductById(int id)
+        public async Task<IActionResult> GetByIdProduct(int id)
         {
             var result = await _productApplicationService.GetProductById(id);
 

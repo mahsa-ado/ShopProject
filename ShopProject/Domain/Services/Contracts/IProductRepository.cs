@@ -4,11 +4,25 @@ namespace ShopProject.Domain.Services.Contracts
 {
     public interface IProductRepository
     {
+        #region [- Insert() -]
         Task Insert(Product product);
+        #endregion
+
+        #region [- Update() -]
         Task Update (Product product);
+        #endregion
+
+        #region [- Delete() -]
         Task Delete(Product product);
-        Task<Product?> SelectProductById(int Id);
+        #endregion
+
+        #region [- SelectProductById() -]
+        Task<Product?> SelectProductById(int id);
+        #endregion
+
+        #region [- SelectAllProducts() -]
         Task  <List < Product? >> SelectAllProducts();
+        #endregion
 
     }
 }
