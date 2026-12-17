@@ -1,11 +1,11 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using ShopProject.ApplicationServices.Contracts;
-using ShopProject.ApplicationServices.Services;
-using ShopProject.Domain.DomainModels.Users;
-using ShopProject.Domain.Services.Contracts;
-using ShopProject.Infrastructure;
-using ShopProject.Infrastructure.Repositories;
+using ShopProject.Application.Contracts;
+using ShopProject.Application.Services;
+using ShopProject.Domain.Entities.Users;
+using ShopProject.Domain.Repositories;
+using ShopProject.Infrastructure.Persistence;
+using ShopProject.Infrastructure.Persistence.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,6 +19,8 @@ builder.Services.AddScoped<IProductCategoryRepository, ProductCategoryRepository
 builder.Services.AddScoped<IProductCategoryService, ProductCategoryService>();
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<IOrderItemRepository, OrderItemRepository>();
+builder.Services.AddScoped<IOrderItemService, OrderItemService>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();

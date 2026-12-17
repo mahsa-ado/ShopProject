@@ -1,3 +1,6 @@
 <Solution>
-  <Project Path="ShopProject/ShopProject.csproj" />
+  <Project Path="ShopProject.Application/ShopProject.Application.csproj" Id="0b81b509-06d3-4c95-9ea9-6180a74b0677" />
+  <Project Path="ShopProject.Domain/ShopProject.Domain.csproj" Id="46b01207-f20a-41be-b55b-1243cdaabcb2" />
+  <Project Path="ShopProject.Infrastructure/ShopProject.Infrastructure.csproj" Id="7ecc5454-adc0-49e0-86a8-765c0197a167" />
+  <Project Path="ShopProject/ShopProject.Api.csproj" />
 </Solution>
