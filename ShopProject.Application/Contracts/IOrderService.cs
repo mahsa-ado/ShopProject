@@ -7,7 +7,7 @@ namespace ShopProject.Application.Contracts
     public interface IOrderService
     {
         #region [- Put() -]
-        Task<ServiceResult<GetOrderDto>> Put(PutOrderDto putOrderDto);
+        Task<ServiceResult<GetOrderDto>> Put(int id,PutOrderDto putOrderDto);
         #endregion
 
         #region [- Post() -]

@@ -49,20 +49,20 @@ namespace ShopProject.Application.Services
         #endregion
 
         #region [- Delete() -]
-        public async Task<ServiceResult<GetProductCategoryDto>> Delete(int id)
+        public async Task<ServiceResult<GetProductCategoryDto>> Delete(DeleteProductCategoryDto deleteProductCategoryDto)
         {
-            if (id <= 0)
+            if (deleteProductCategoryDto.Id <= 0)
             {
                 return ServiceResult<GetProductCategoryDto>.BadRequest("The category ID is invalid.");
             }
 
-            var productCategory = await _productCategoryRepository.SelectProductCategoryById(id);
+            var productCategory = await _productCategoryRepository.SelectProductCategoryById(deleteProductCategoryDto.Id);
             if (productCategory is null)
             {
                 return ServiceResult<GetProductCategoryDto>.NotFound("Category was not found.");
             }
 
-            if (await _productCategoryRepository.HasProducts(id))
+            if (await _productCategoryRepository.HasProducts(deleteProductCategoryDto.Id))
             {
                 return ServiceResult<GetProductCategoryDto>.BadRequest("Category cannot be deleted while it has products.");
             }

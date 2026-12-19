@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using ShopProject.Application.Common;
 using ShopProject.Application.Contracts;
 using ShopProject.Application.Dtos.OrderDtos;
@@ -19,7 +20,7 @@ namespace ShopProject.Application.Services
         #endregion
 
         #region [- Put() -]
-        public async Task<ServiceResult<GetOrderDto>> Put(PutOrderDto putOrderDto)
+        public async Task<ServiceResult<GetOrderDto>> Put(int id,PutOrderDto putOrderDto)
         {
             if (putOrderDto is null)
             {
@@ -27,16 +28,9 @@ namespace ShopProject.Application.Services
                     .BadRequest("Order data was not provided.");
             }
 
-            if ( putOrderDto.UserId <= 0)
-            {
-                return ServiceResult<GetOrderDto>
-                    .BadRequest("Order data is invalid.");
-            }
-
             //  DTO به Entity
             var order = new Order
             {
-                UserId = putOrderDto.UserId,
                 TotalPrice = putOrderDto.TotalPrice,
                 Status = putOrderDto.Status
             };
@@ -98,14 +92,14 @@ namespace ShopProject.Application.Services
         #endregion
 
         #region [- Delete() -]
-        public async Task<ServiceResult<GetOrderDto>> Delete(int id)
+        public async Task<ServiceResult<GetOrderDto>> Delete(DeleteOrderDto deleteOrderDto)
         {
-            if (id <= 0)
+            if (deleteOrderDto.Id <= 0)
             {
                 return ServiceResult<GetOrderDto>.BadRequest("The order ID is invalid.");
             }
 
-            var order = await _orderRepository.SelectOrderById(id);
+            var order = await _orderRepository.SelectOrderById(deleteOrderDto.Id);
             if (order is null)
             {
                 return ServiceResult<GetOrderDto>.NotFound("Order was not found.");

@@ -59,14 +59,14 @@ namespace ShopProject.Application.Services
         #endregion
 
         #region [- Delete() -]
-        public async Task<ServiceResult<GetProductDto>> Delete(int id)
+        public async Task<ServiceResult<GetProductDto>> Delete(DeleteProductDto deleteProductDto)
         {
-            if (id <= 0)
+            if (deleteProductDto.Id <= 0)
             {
                 return ServiceResult<GetProductDto>.BadRequest("The product ID is invalid.");
             }
 
-            var product = await _productRepository.SelectProductById(id);
+            var product = await _productRepository.SelectProductById(deleteProductDto.Id);
             if (product is null)
             {
                 return ServiceResult<GetProductDto>.NotFound("Product was not found.");

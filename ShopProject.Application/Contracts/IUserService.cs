@@ -30,7 +30,7 @@ namespace ShopProject.Application.Contracts
         #endregion
 
         #region [- Login() -]
-        Task Login(LoginUserDto loginUserDto, string password);
+        Task<ServiceResult<LoginResponseUserDto>> Login(LoginUserDto loginUserDto );
 
         #endregion    
     }

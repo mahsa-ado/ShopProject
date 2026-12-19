@@ -20,18 +20,18 @@ namespace ShopProject.Api.Controllers
 
         #region [- PutProductCategory() -]
         [HttpPut(Name = "PutProductCategory")]
-        public async Task<IActionResult> PutProductCategory([FromBody] PutProductCategoryDto putProductCategoryDto)
+        public async Task<IActionResult> PutProductCategory([FromRoute]int id,[FromBody] PutProductCategoryDto putProductCategoryDto)
         {
-            var result = await _productCategoryService.Put(putProductCategoryDto);
+            var result = await _productCategoryService.Put(id,putProductCategoryDto);
             return result.ToActionResult();
         }
         #endregion
 
         #region [- DeleteProductCategory() -]
-        [HttpDelete("{id}", Name = "DeleteProductCategory")]
-        public async Task<IActionResult> DeleteProductCategory(int id)
+        [HttpDelete("{id:int}", Name = "DeleteProductCategory")]
+        public async Task<IActionResult> DeleteProductCategory([FromRoute] DeleteProductCategoryDto deleteProductCategoryDto)
         {
-            var result = await _productCategoryService.Delete(id);
+            var result = await _productCategoryService.Delete(deleteProductCategoryDto.Id);
             return result.ToActionResult();
         }
         #endregion

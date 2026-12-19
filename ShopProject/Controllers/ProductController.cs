@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using ShopProject.Application.Common;
 using ShopProject.Application.Contracts;
 using ShopProject.Application.Dtos.ProductDtos;
+using ShopProject.Domain.Entities.Users;
 
 namespace ShopProject.Api.Controllers
 {
@@ -19,8 +20,8 @@ namespace ShopProject.Api.Controllers
         #endregion
 
         #region [- PutProduct() -]
-        [HttpPut(Name = "PutProduct")]
-        //[Authorize(Roles="admin")]
+        [Authorize(Roles = Role.Admin)]
+        [HttpPut("{id:int}",Name = "PutProduct")]
         public async Task<IActionResult> PutProduct([FromRoute]int id,[FromBody] PutProductDto putProductDto)
         {
             var result = await _productApplicationService.Put( id,putProductDto);
@@ -30,15 +31,17 @@ namespace ShopProject.Api.Controllers
         #endregion
 
         #region [- DeleteProduct() -]
-        [HttpDelete("{id}",Name ="DeleteProduct")]
-        public async Task<IActionResult> DeleteProduct(int id)
+        [Authorize(Roles = Role.Admin)]
+        [HttpDelete("{Id:int}",Name ="DeleteProduct")]
+        public async Task<IActionResult> DeleteProduct([FromRoute]DeleteProductDto deleteProductDto)
         {
-            var result = await _productApplicationService.Delete(id);
+            var result = await _productApplicationService.Delete(deleteProductDto.Id);
             return result.ToActionResult();
         }
         #endregion
 
         #region [- PostProduct() -]
+        [Authorize(Roles =Role.Admin)]
         [HttpPost(Name ="PostProduct")]
         public  async Task<IActionResult> PostProduct([FromBody]PostProductDto postProductDto)
         {

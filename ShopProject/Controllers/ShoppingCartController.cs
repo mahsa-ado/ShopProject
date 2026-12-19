@@ -18,10 +18,10 @@ namespace ShopProject.Api.Controllers
         #endregion
 
         #region [- PutShoppingCart() -]
-        [HttpPut(Name = "PutShoppingCart")]
-        public async Task<IActionResult> PutShoppingCart([FromBody] PutShoppingCartDto putShoppingCartDto)
+        [HttpPut("{id:int}",Name = "PutShoppingCart")]
+        public async Task<IActionResult> PutShoppingCart([FromRoute]int id,[FromBody] PutShoppingCartDto putShoppingCartDto)
         {
-            var result = await _shoppingCartService.Put(putShoppingCartDto);
+            var result = await _shoppingCartService.Put(id,putShoppingCartDto);
             return result.ToActionResult();
         }
         #endregion
@@ -37,12 +37,9 @@ namespace ShopProject.Api.Controllers
 
         #region [- DeleteShoppingCart() -]
         [HttpDelete("{id:int}", Name = "DeleteShoppingCart")]
-        public async Task<IActionResult> DeleteShoppingCart(int id)
+        public async Task<IActionResult> DeleteShoppingCart([FromRoute] DeleteShoppingCartDto deleteShoppingCartDto)
         {
-            var deleteShoppingCartDto = new DeleteShoppingCartDto
-            {
-                Id = id
-            };
+            
 
             var result = await _shoppingCartService.Delete(deleteShoppingCartDto);
             return result.ToActionResult();

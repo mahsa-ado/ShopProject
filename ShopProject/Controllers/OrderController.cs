@@ -19,9 +19,9 @@ namespace ShopProject.Api.Controllers
      
         #region [- Put() -]
         [HttpPut(Name = "PutOrder")]
-        public async Task<IActionResult> Put([FromBody] PutOrderDto putOrderDto)
+        public async Task<IActionResult> Put([FromRoute]int id,[FromBody] PutOrderDto putOrderDto)
         {
-            var result = await _orderService.Put(putOrderDto);
+            var result = await _orderService.Put(id,putOrderDto);
             return result.ToActionResult();
         }
         #endregion
@@ -36,10 +36,10 @@ namespace ShopProject.Api.Controllers
         #endregion
 
         #region [- Delete() -]
-        [HttpDelete("{id:int}", Name = "DeleteOrder")]
-        public async Task<IActionResult> Delete(int id)
+        [HttpDelete("{Id:int}", Name = "DeleteOrder")]
+        public async Task<IActionResult> Delete([FromRoute]DeleteOrderDto deleteOrderDto)
         {
-            var result = await _orderService.Delete(id);
+            var result = await _orderService.Delete(deleteOrderDto.Id);
             return result.ToActionResult();
         }
         #endregion 

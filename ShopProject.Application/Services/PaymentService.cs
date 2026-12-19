@@ -59,14 +59,14 @@ namespace ShopProject.Application.Services
 
         #region [- PutPaymentStatus() -]
 
-        public async Task<ServiceResult<GetPaymentDto>> PutPaymentStatus(PutPaymentDto putPaymentDto)
+        public async Task<ServiceResult<GetPaymentDto>> PutPaymentStatus(int id,PutPaymentDto putPaymentDto)
         {
             if (putPaymentDto is null)
             {
                 return ServiceResult<GetPaymentDto>.BadRequest("Payment update data was not provided.");
             }
 
-            var payment = await _paymentRepository.SelectPaymentById(putPaymentDto.Id);
+            var payment = await _paymentRepository.SelectPaymentById(id);
             if (payment is null)
             {
                 return ServiceResult<GetPaymentDto>.NotFound("Payment was not found.");

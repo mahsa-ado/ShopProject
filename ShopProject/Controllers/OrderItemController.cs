@@ -37,12 +37,8 @@ namespace ShopProject.Api.Controllers
 
         #region [- Delete() -]
         [HttpDelete("{id:int}", Name = "DeleteOrderItem")]
-        public async Task<IActionResult> Delete([FromRoute] int id)
+        public async Task<IActionResult> Delete([FromRoute] DeleteOrderItemDto deleteOrderItemDto)
         {
-            var deleteOrderItemDto = new DeleteOrderItemDto
-            {
-                Id = id
-            };
 
             var result = await _orderItemService.Delete(deleteOrderItemDto);
             return result.ToActionResult();

@@ -11,14 +11,17 @@ namespace ShopProject.Application.Services
     {
         private readonly IUserRepository _userRepository;
         private readonly IPasswordHasher<User> _passwordHasher;
+        private readonly IJwtTokenGenerator _jwtTokenGenerator;
 
         #region [- Ctor() -]
         public UserService(
             IUserRepository userRepository,
-            IPasswordHasher<User> passwordHasher)
+            IPasswordHasher<User> passwordHasher,
+            IJwtTokenGenerator jwtTokenGenerator)
         {
             _userRepository = userRepository;
             _passwordHasher = passwordHasher;
+            _jwtTokenGenerator = jwtTokenGenerator;
         }
         #endregion
 
@@ -121,13 +124,14 @@ namespace ShopProject.Application.Services
                 return ServiceResult<GetUserDto>
                     .NotFound("User was not found.");
             }
-
+            
             var userDto = new GetUserDto
             {
                 Id = user.Id,
                 Name = user.Name,
                 Email = user.Email
             };
+           
 
             await _userRepository.DeleteUser(user);
 
@@ -211,8 +215,16 @@ namespace ShopProject.Application.Services
 
         public async Task<ServiceResult<LoginResponseUserDto>> Login(LoginUserDto loginUserDto )
         {
+            if ( string.IsNullOrWhiteSpace(loginUserDto.Email) || string.IsNullOrWhiteSpace(loginUserDto.Password))
+
+            {
+                return ServiceResult<LoginResponseUserDto>.BadRequest("Invalid email or password.");
+
+            }
+
             var user=await _userRepository.SelectUserByEmail(loginUserDto.Email.Trim());
             if (user is null)
+            
             {
                 return ServiceResult<LoginResponseUserDto>.Unauthorized("Invalid email or password.");
 
@@ -223,7 +235,18 @@ namespace ShopProject.Application.Services
                 return ServiceResult<LoginResponseUserDto>
                 .Unauthorized("Invalid email or password.");
             }
-            return ServiceResult<LoginResponseUserDto>.Success();
+            var token = _jwtTokenGenerator.GenerateToken(user);
+            var loginDto = new LoginResponseUserDto()
+            {
+                AccessToken = token,
+                TokenType = "Bearer",
+                ExpiresInMinutes = _jwtTokenGenerator.ExpiresInMinutes,
+                UserId = user.Id,
+                Name = user.Name,
+                Email = user.Email,
+
+            };
+            return ServiceResult<LoginResponseUserDto>.Success(loginDto);
 
 
         }

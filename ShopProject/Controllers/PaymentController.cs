@@ -32,10 +32,10 @@ namespace ShopProject.Api.Controllers
 
         #region [- PutByStatusPayment() -]
 
-        [HttpPut(Name = "PutByStatusPayment")]
-        public async Task<IActionResult> PutByStatusPayment([FromBody] PutPaymentDto putPaymentDto)
+        [HttpPut("{id:int}",Name = "PutByStatusPayment")]
+        public async Task<IActionResult> PutByStatusPayment([FromRoute]int id,[FromBody] PutPaymentDto putPaymentDto)
         {
-            var result = await _paymentService.PutPaymentStatus(putPaymentDto);
+            var result = await _paymentService.PutPaymentStatus(id,putPaymentDto);
             return result.ToActionResult();
         }
 
@@ -43,7 +43,7 @@ namespace ShopProject.Api.Controllers
 
         #region [- GetByIdPayment() -]
 
-        [HttpGet("{int:id}", Name = "GetByIdPayment")]
+        [HttpGet("{id:int}", Name = "GetByIdPayment")]
         public async Task<IActionResult> GetByIdPayment(int id)
         {
             var result = await _paymentService.GetPaymentById(id);
