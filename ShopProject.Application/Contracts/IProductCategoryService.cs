@@ -10,7 +10,7 @@ namespace ShopProject.Application.Contracts
         #endregion
 
         #region [- Delete() -]
-        Task<ServiceResult<GetProductCategoryDto>> Delete(int id);
+        Task<ServiceResult<GetProductCategoryDto>> Delete(DeleteProductCategoryDto deleteProductCategoryDto);
         #endregion
 
         #region [- Post() -]

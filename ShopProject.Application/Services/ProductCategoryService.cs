@@ -2,18 +2,23 @@ namespace ShopProject.Application.Services
 {
     using ShopProject.Application.Common;
     using ShopProject.Application.Contracts;
+    using ShopProject.Application.Dtos.OrderDtos;
     using ShopProject.Application.Dtos.ProductCategoryDtos;
+    using ShopProject.Application.Security;
+    using ShopProject.Domain.Entities.Orders;
     using ShopProject.Domain.Entities.Products;
     using ShopProject.Domain.Repositories;
 
     public class ProductCategoryService : IProductCategoryService
     {
         private readonly IProductCategoryRepository _productCategoryRepository;
+        private readonly ICurrentUserService _currentUserService;
 
         #region [- Ctor -]
-        public ProductCategoryService(IProductCategoryRepository productCategoryRepository)
+        public ProductCategoryService(IProductCategoryRepository productCategoryRepository, ICurrentUserService currentUserService  )
         {
             _productCategoryRepository = productCategoryRepository;
+            _currentUserService = currentUserService;
         }
         #endregion
 
@@ -25,7 +30,15 @@ namespace ShopProject.Application.Services
                 return ServiceResult<GetProductCategoryDto>.BadRequest("Category data was not provided.");
             }
 
-           
+            if ( id<=0)
+            {
+                return ServiceResult<GetProductCategoryDto>.BadRequest("Category data was not provided.");
+            }
+
+            if (!_currentUserService.IsAdmin)
+            {
+                return ServiceResult<GetProductCategoryDto>.Forbidden("just admin allow to access this category.");
+            }
 
             var productCategory = await _productCategoryRepository.SelectProductCategoryById(id);
             if (productCategory is null)
@@ -54,6 +67,10 @@ namespace ShopProject.Application.Services
             if (deleteProductCategoryDto.Id <= 0)
             {
                 return ServiceResult<GetProductCategoryDto>.BadRequest("The category ID is invalid.");
+            }
+            if (!_currentUserService.IsAdmin)
+            {
+                return ServiceResult<GetProductCategoryDto>.Forbidden("just admin allow to access this category.");
             }
 
             var productCategory = await _productCategoryRepository.SelectProductCategoryById(deleteProductCategoryDto.Id);
@@ -86,6 +103,11 @@ namespace ShopProject.Application.Services
             {
                 return ServiceResult<GetProductCategoryDto>.BadRequest("Category data was not provided.");
             }
+            if (!_currentUserService.IsAdmin)
+            {
+                return ServiceResult<GetProductCategoryDto>.Forbidden("just admin allow to access this category.");
+            }
+
 
             // PostProductCategoryDto --> ProductCategory برای ذخیره در دیتابیس
             var productCategory = new ProductCategory

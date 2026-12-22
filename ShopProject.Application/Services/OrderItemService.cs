@@ -1,8 +1,8 @@
 using ShopProject.Application.Common;
 using ShopProject.Application.Contracts;
 using ShopProject.Application.Dtos.OrderItemDtos;
+using ShopProject.Application.Security;
 using ShopProject.Domain.Entities.Orders;
-using ShopProject.Domain.Entities.Products;
 using ShopProject.Domain.Repositories;
 
 namespace ShopProject.Application.Services
@@ -12,16 +12,20 @@ namespace ShopProject.Application.Services
         private readonly IOrderItemRepository _orderItemRepository;
         private readonly IProductRepository _productRepository;
         private readonly IOrderRepository _orderRepository;
+        private readonly ICurrentUserService _currentUserService;
 
         #region [- Ctor() -]
         public OrderItemService(
             IOrderItemRepository orderItemRepository,
             IOrderRepository orderRepository,
-            IProductRepository productRepository)
+            IProductRepository productRepository,
+            ICurrentUserService currentUserService
+            )
         {
             _orderItemRepository = orderItemRepository;
             _orderRepository = orderRepository;
             _productRepository = productRepository;
+            _currentUserService = currentUserService;
         }
         #endregion
 
@@ -38,6 +42,14 @@ namespace ShopProject.Application.Services
             var order = await _orderRepository.SelectOrderById(postOrderItemDto.OrderId);
             if (order is null)
                 return ServiceResult<GetOrderItemDto>.NotFound("Order was not found.");
+            //authorize
+
+            if (_currentUserService.UserId != order.UserId)
+            {
+                return ServiceResult<GetOrderItemDto>.Forbidden(
+                    "You are not allowed to access this orderItem.");
+            }
+
 
             var product = await _productRepository.SelectProductById(postOrderItemDto.ProductId);
             if (product is null)
@@ -90,6 +102,14 @@ namespace ShopProject.Application.Services
                 return ServiceResult<GetOrderItemDto>
                     .NotFound("Order item was not found.");
             }
+            //authorize
+            var order = await _orderRepository.SelectOrderById(orderItem.OrderId);
+
+            if (_currentUserService.UserId != order.UserId)
+            {
+                return ServiceResult<GetOrderItemDto>.Forbidden(
+                    "You are not allowed to access this orderItem.");
+            }
 
             var product = await _productRepository.SelectProductById(orderItem.ProductId);
             if (product is null)
@@ -137,6 +157,13 @@ namespace ShopProject.Application.Services
                 return ServiceResult<GetOrderItemDto>
                     .NotFound("Order item was not found.");
             }
+            var order = await _orderRepository.SelectOrderById(orderItem.OrderId);
+
+            if (_currentUserService.UserId!=order.UserId)
+            {
+                return ServiceResult<GetOrderItemDto>.Forbidden(
+                    "You are not allowed to access this orderItem.");
+            }
 
             var orderItemDto = new GetOrderItemDto
             {
@@ -168,6 +195,13 @@ namespace ShopProject.Application.Services
                 return ServiceResult<GetOrderItemDto?>
                     .NotFound("Order item was not found.");
             }
+            var order = await _orderRepository.SelectOrderById(orderItem.OrderId);
+
+            if (!_currentUserService.CanAccess(order.UserId))
+            {
+                return ServiceResult<GetOrderItemDto?>.Forbidden(
+                    "You are not allowed to access this orderItem.");
+            }
 
             var orderItemDto = new GetOrderItemDto
             {
@@ -185,7 +219,14 @@ namespace ShopProject.Application.Services
         #region [- GetAllOrderItems() -]
         public async Task<ServiceResult<List<GetOrderItemDto>>> GetAllOrderItems()
         {
+            if (!_currentUserService.IsAdmin)
+            {
+                return ServiceResult<List<GetOrderItemDto>>.Forbidden(
+                    "Only the admin can access the order item.");
+            }
             var orderItems = await _orderItemRepository.SelectAllOrderItems();
+
+            
             var orderItemsList = new List<GetOrderItemDto>();
 
             foreach (var orderItem in orderItems)
@@ -206,19 +247,27 @@ namespace ShopProject.Application.Services
 
         #region [- GetOrderItemsByOrderId() -]
         public async Task<ServiceResult<List<GetOrderItemDto>>> GetOrderItemsByOrderId(int orderId)
-        {
+        {   
+            var order = await _orderRepository.SelectOrderById(orderId);
+
+            if(!_currentUserService.CanAccess(order.UserId))
+            {
+                return ServiceResult<List<GetOrderItemDto>>.Forbidden(
+                    "You are not allowed to access this orderItem.");
+            }
+
             if (orderId <= 0)
             {
                 return ServiceResult<List<GetOrderItemDto>>
                     .BadRequest("The order ID is invalid.");
             }
 
-            var order = await _orderRepository.SelectOrderById(orderId);
             if (order is null)
             {
                 return ServiceResult<List<GetOrderItemDto>>
                     .NotFound("Order was not found.");
             }
+           
 
             var orderItems = await _orderItemRepository.SelectOrderItemsByOrderId(orderId);
             var orderItemsList = new List<GetOrderItemDto>();

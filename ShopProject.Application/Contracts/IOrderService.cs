@@ -15,7 +15,7 @@ namespace ShopProject.Application.Contracts
         #endregion
 
         #region [- Delete() -]
-        Task<ServiceResult<GetOrderDto>> Delete(int id);
+        Task<ServiceResult<GetOrderDto>> Delete(DeleteOrderDto deleteOrderDto);
         #endregion
 
         #region [- GetOrderById() -]

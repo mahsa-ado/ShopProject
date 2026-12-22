@@ -1,9 +1,12 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShopProject.Application.Contracts;
 using ShopProject.Application.Dtos.OrderItemDtos;
+using ShopProject.Domain.Entities.Users;
 
 namespace ShopProject.Api.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class OrderItemController : ControllerBase
@@ -55,6 +58,7 @@ namespace ShopProject.Api.Controllers
         #endregion
 
         #region [- GetAllOrderItems() -]
+        [Authorize(Roles =Role.Admin)]
         [HttpGet(Name = "GetAllOrderItems")]
         public async Task<IActionResult> GetAllOrderItems()
         {

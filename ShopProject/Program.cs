@@ -2,12 +2,16 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using ShopProject.Api.Security;
 using ShopProject.Application.Contracts;
+using ShopProject.Application.Security;
 using ShopProject.Application.Services;
 using ShopProject.Domain.Entities.Users;
 using ShopProject.Domain.Repositories;
+using ShopProject.Domain.Services.Contracts;
 using ShopProject.Infrastructure.Persistence;
 using ShopProject.Infrastructure.Persistence.Repositories;
+using ShopProject.Infrastructure.Repositories;
 using ShopProject.Infrastructure.Security;
 using System.Text;
 
@@ -32,9 +36,12 @@ builder.Services.AddScoped<ICartItemRepository, CartItemRepository>();
 builder.Services.AddScoped<ICartItemService, CartItemService>();
 builder.Services.AddScoped<IShoppingCartRepository, ShoppingCartRepository>();
 builder.Services.AddScoped<IShoppingCartService, ShoppingCartService>();
-
+builder.Services.AddScoped<IPaymentRepository, PaymentRepository>();
+builder.Services.AddScoped<IPaymentService, PaymentService>();
+builder.Services.AddScoped<ICurrentUserService,CurrentUserService>();
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
+builder.Services.AddHttpContextAccessor();
 
 //Jwt
 

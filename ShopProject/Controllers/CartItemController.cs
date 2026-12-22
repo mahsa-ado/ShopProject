@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShopProject.Application.Contracts;
 using ShopProject.Application.Dtos.CartItemDtos;
 
 namespace ShopProject.Api.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class CartItemController : ControllerBase
@@ -38,7 +40,7 @@ namespace ShopProject.Api.Controllers
 
         #region [- DeleteCartItem() -]
         [HttpDelete("{id:int}", Name = "DeleteCartItem")]
-        public async Task<IActionResult> DeleteCartItem(int id)
+        public async Task<IActionResult> DeleteCartItem([FromRoute]int id)
         {
             var deleteCartItemDto = new DeleteCartItemDto
             {

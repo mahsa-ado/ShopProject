@@ -1,6 +1,7 @@
 using ShopProject.Application.Common;
 using ShopProject.Application.Contracts;
 using ShopProject.Application.Dtos.CartItemDtos;
+using ShopProject.Application.Security;
 using ShopProject.Domain.Entities.Products;
 using ShopProject.Domain.Entities.ShoppingCarts;
 using ShopProject.Domain.Repositories;
@@ -10,16 +11,24 @@ namespace ShopProject.Application.Services
     public class CartItemService : ICartItemService
     {
         private readonly ICartItemRepository _cartItemRepository;
+        private readonly ICurrentUserService _currentUserService;
         private readonly IProductRepository _productRepository;
+        private readonly  IShoppingCartRepository _shoppingCartRepository;
+
 
         #region [- Ctor -]
         public CartItemService(
             ICartItemRepository cartItemRepository,
-            IProductRepository productRepository)
+            IProductRepository productRepository,
+            ICurrentUserService currentUserService,
+            IShoppingCartRepository shoppingCartRepository
+            )
         {
             _cartItemRepository = cartItemRepository;
             _productRepository = productRepository;
-        }
+            _currentUserService=currentUserService;
+            _shoppingCartRepository = shoppingCartRepository;
+                }
         #endregion
 
         #region [- PostCartItem() -]
@@ -36,6 +45,20 @@ namespace ShopProject.Application.Services
                 return ServiceResult<GetCartItemDto>
                     .BadRequest("Cart item data is invalid.");
             }
+            var shoppingCart = await _shoppingCartRepository .SelectShoppingCartById(postCartItemDto.CartId);
+
+            if (shoppingCart is null)
+            {
+                return ServiceResult<GetCartItemDto>
+                    .NotFound("Shopping cart was not found.");
+            }
+
+            // authorize
+            if (    _currentUserService.UserId != shoppingCart.Order.UserId)
+            {
+                return ServiceResult<GetCartItemDto>
+                    .Forbidden("Only the cart owner can access this cart.");
+            }
 
             var cartItem = new CartItem
             {
@@ -46,6 +69,7 @@ namespace ShopProject.Application.Services
                 Product = null!
             };
 
+          
             await _cartItemRepository.InsertCartItem(cartItem);
 
             var cartItemDto = new GetCartItemDto
@@ -61,7 +85,7 @@ namespace ShopProject.Application.Services
         #endregion
 
         #region [- PutCartItem() -]
-        public async Task<ServiceResult<GetCartItemDto>> PutCartItem(int id,PutCartItemDto putCartItemDto)
+        public async Task<ServiceResult<GetCartItemDto>> PutCartItem(int id, PutCartItemDto putCartItemDto)
         {
             if (putCartItemDto is null)
             {
@@ -82,6 +106,20 @@ namespace ShopProject.Application.Services
             {
                 return ServiceResult<GetCartItemDto>
                     .NotFound("Cart item was not found.");
+            }
+
+            var shoppingCart = await _shoppingCartRepository.SelectShoppingCartById(existingCartItem.CartId);
+
+            if (shoppingCart is null)
+            {
+                return ServiceResult<GetCartItemDto>
+                    .NotFound("Shopping cart was not found.");
+            }
+            //authorize
+            if (_currentUserService.UserId != shoppingCart.Order.UserId)
+            {
+                return ServiceResult<GetCartItemDto>
+                    .Forbidden("Only the cart owner can access this cart.");
             }
 
             existingCartItem.Quantity = putCartItemDto.Quantity;
@@ -118,6 +156,20 @@ namespace ShopProject.Application.Services
                     .NotFound("Cart item was not found.");
             }
 
+            var shoppingCart = await _shoppingCartRepository.SelectShoppingCartById(cartItem.CartId);
+
+            if (shoppingCart is null)
+            {
+                return ServiceResult<GetCartItemDto>
+                    .NotFound("Shopping cart was not found.");
+            }
+            //authorize
+            if (_currentUserService.UserId != shoppingCart.Order.UserId)
+            {
+                return ServiceResult<GetCartItemDto>
+                    .Forbidden("Only the cart owner can access this cart.");
+            }
+
             var cartItemDto = new GetCartItemDto
             {
                 Id = cartItem.Id,
@@ -147,6 +199,22 @@ namespace ShopProject.Application.Services
                 return ServiceResult<GetCartItemDto>
                     .NotFound("Cart item was not found.");
             }
+            //
+            var shoppingCart = await _shoppingCartRepository.SelectShoppingCartById(cartItemId);
+
+            if (shoppingCart is null)
+            {
+                return ServiceResult<GetCartItemDto>
+                    .NotFound("Shopping cart was not found.");
+            }
+
+            // authorize
+            if (_currentUserService.UserId != shoppingCart.Order.UserId)
+            {
+                return ServiceResult<GetCartItemDto>
+                    .Forbidden("Only the cart owner can access this cart.");
+            }
+
             var product = await _productRepository.SelectProductById(cartItem.ProductId);
             if (product is null)
             {
@@ -191,7 +259,20 @@ namespace ShopProject.Application.Services
                 return ServiceResult<GetCartItemDto>
                     .BadRequest("Cart item ID and amount must be greater than zero.");
             }
+            var shoppingCart = await _shoppingCartRepository.SelectShoppingCartById(cartItemId);
 
+            if (shoppingCart is null)
+            {
+                return ServiceResult<GetCartItemDto>
+                    .NotFound("Shopping cart was not found.");
+            }
+
+            // authorize
+            if (_currentUserService.UserId != shoppingCart.Order.UserId)
+            {
+                return ServiceResult<GetCartItemDto>
+                    .Forbidden("Only the cart owner can access this cart.");
+            }
             var cartItem = await _cartItemRepository.SelectCartItemById(cartItemId);
             if (cartItem is null)
             {

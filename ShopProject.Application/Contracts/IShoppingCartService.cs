@@ -5,10 +5,7 @@ namespace ShopProject.Application.Contracts
 {
     public interface IShoppingCartService
     {
-        #region [- Put() -]
-        Task<ServiceResult<GetShoppingCartDto>> Put(int id, PutShoppingCartDto putShoppingCartDto);
-        #endregion
-
+       
         #region [- Post() -]
         Task<ServiceResult<GetShoppingCartDto>> Post(PostShoppingCartDto postShoppingCartDto);
         #endregion
@@ -21,8 +18,6 @@ namespace ShopProject.Application.Contracts
         Task<ServiceResult<GetShoppingCartDto?>> GetShoppingCartById(int id);
         #endregion
 
-        #region [- GetShoppingCartByOrderId() -]
-        Task<ServiceResult<GetShoppingCartDto?>> GetShoppingCartByOrderId(int orderId);
-        #endregion
+       
     }
 }

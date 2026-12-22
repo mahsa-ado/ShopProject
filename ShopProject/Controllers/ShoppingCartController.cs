@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShopProject.Application.Contracts;
 using ShopProject.Application.Dtos.ShoppingCartDtos;
 
 namespace ShopProject.Api.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class ShoppingCartController : ControllerBase
@@ -17,16 +19,8 @@ namespace ShopProject.Api.Controllers
         }
         #endregion
 
-        #region [- PutShoppingCart() -]
-        [HttpPut("{id:int}",Name = "PutShoppingCart")]
-        public async Task<IActionResult> PutShoppingCart([FromRoute]int id,[FromBody] PutShoppingCartDto putShoppingCartDto)
-        {
-            var result = await _shoppingCartService.Put(id,putShoppingCartDto);
-            return result.ToActionResult();
-        }
-        #endregion
-
         #region [- PostShoppingCart() -]
+        [AllowAnonymous]
         [HttpPost(Name = "PostShoppingCart")]
         public async Task<IActionResult> PostShoppingCart([FromBody] PostShoppingCartDto postShoppingCartDto)
         {
@@ -55,13 +49,5 @@ namespace ShopProject.Api.Controllers
         }
         #endregion
 
-        #region [- GetByOrderIdShoppingCart() -]
-        [HttpGet("order/{orderId:int}", Name = "GetByOrderIdShoppingCart")]
-        public async Task<IActionResult> GetByOrderIdShoppingCart([FromRoute]int orderId)
-        {
-            var result = await _shoppingCartService.GetShoppingCartByOrderId(orderId);
-            return result.ToActionResult();
-        }
-        #endregion
     }
 }

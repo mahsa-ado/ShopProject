@@ -9,7 +9,6 @@ namespace ShopProject.Application.Dtos.PaymentDtos
     {
         public int OrderId { get; set; }
         public decimal Amount { get; set; }
-        public int Id { get; set; }
         public DateTime PaymentDate { get; set; }
     }
 }

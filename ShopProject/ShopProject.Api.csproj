@@ -19,8 +19,4 @@
     <ProjectReference Include="..\ShopProject.Infrastructure\ShopProject.Infrastructure.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Middlewares\" />
-  </ItemGroup>
-
 </Project>

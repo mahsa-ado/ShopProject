@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using ShopProject.Application.Common;
 using ShopProject.Application.Contracts;
 using ShopProject.Application.Dtos.UserDtos;
+using ShopProject.Application.Security;
 using ShopProject.Domain.Entities.Users;
 using ShopProject.Domain.Repositories;
 
@@ -12,16 +13,19 @@ namespace ShopProject.Application.Services
         private readonly IUserRepository _userRepository;
         private readonly IPasswordHasher<User> _passwordHasher;
         private readonly IJwtTokenGenerator _jwtTokenGenerator;
+        private readonly ICurrentUserService _currentUserService;
 
         #region [- Ctor() -]
         public UserService(
             IUserRepository userRepository,
             IPasswordHasher<User> passwordHasher,
-            IJwtTokenGenerator jwtTokenGenerator)
+            IJwtTokenGenerator jwtTokenGenerator,
+            ICurrentUserService currentUserService)
         {
             _userRepository = userRepository;
             _passwordHasher = passwordHasher;
             _jwtTokenGenerator = jwtTokenGenerator;
+            _currentUserService = currentUserService;
         }
         #endregion
 
@@ -112,6 +116,11 @@ namespace ShopProject.Application.Services
         #region [- DeleteUser() -]
         public async Task<ServiceResult<GetUserDto>> DeleteUser(DeleteUserDto deleteUserDto)
         {
+            if (!_currentUserService.CanAccess(deleteUserDto.Id))
+            {
+                return ServiceResult<GetUserDto>.Forbidden("You are not allowed to access this user.");
+            }
+
             if (deleteUserDto is null || deleteUserDto.Id <= 0)
             {
                 return ServiceResult<GetUserDto>
@@ -142,6 +151,10 @@ namespace ShopProject.Application.Services
         #region [- GetAllUsers() -]
         public async Task<ServiceResult<List<GetUserDto>>> GetAllUsers()
         {
+            if (!_currentUserService.IsAdmin)
+            {
+                return ServiceResult<List<GetUserDto>>.Forbidden("admin access is required.");
+            }
             var users = await _userRepository.SelectAllUsers();
             var userDtos = new List<GetUserDto>();
 
@@ -162,6 +175,11 @@ namespace ShopProject.Application.Services
         #region [- GetUserById() -]
         public async Task<ServiceResult<GetUserDto?>> GetUserById(int id)
         {
+            if (!_currentUserService.CanAccess(id))
+            {
+                return ServiceResult<GetUserDto>.Forbidden("You are not allowed to access this user.");
+            }
+
             if (id <= 0)
             {
                 return ServiceResult<GetUserDto?>
@@ -213,24 +231,25 @@ namespace ShopProject.Application.Services
         }
         #endregion
 
-        public async Task<ServiceResult<LoginResponseUserDto>> Login(LoginUserDto loginUserDto )
+        #region [- Login() -]
+        public async Task<ServiceResult<LoginResponseUserDto>> Login(LoginUserDto loginUserDto)
         {
-            if ( string.IsNullOrWhiteSpace(loginUserDto.Email) || string.IsNullOrWhiteSpace(loginUserDto.Password))
+            if (string.IsNullOrWhiteSpace(loginUserDto.Email) || string.IsNullOrWhiteSpace(loginUserDto.Password))
 
             {
                 return ServiceResult<LoginResponseUserDto>.BadRequest("Invalid email or password.");
 
             }
 
-            var user=await _userRepository.SelectUserByEmail(loginUserDto.Email.Trim());
+            var user = await _userRepository.SelectUserByEmail(loginUserDto.Email.Trim());
             if (user is null)
-            
+
             {
                 return ServiceResult<LoginResponseUserDto>.Unauthorized("Invalid email or password.");
 
             }
             var passwordResault = _passwordHasher.VerifyHashedPassword(user, user.Password, loginUserDto.Password);
-            if (passwordResault ==PasswordVerificationResult.Failed)
+            if (passwordResault == PasswordVerificationResult.Failed)
             {
                 return ServiceResult<LoginResponseUserDto>
                 .Unauthorized("Invalid email or password.");
@@ -250,5 +269,8 @@ namespace ShopProject.Application.Services
 
 
         }
+
+        #endregion  
+
+        }
     }
-}

@@ -1,6 +1,8 @@
 using ShopProject.Application.Common;
 using ShopProject.Application.Contracts;
+using ShopProject.Application.Dtos.OrderDtos;
 using ShopProject.Application.Dtos.ProductDtos;
+using ShopProject.Application.Security;
 using ShopProject.Domain.Entities.Products;
 using ShopProject.Domain.Repositories;
 
@@ -9,10 +11,12 @@ namespace ShopProject.Application.Services
     public class ProductService:IProductService
     {
         private readonly IProductRepository _productRepository;
+        private readonly ICurrentUserService _currentUserService;
         #region [- Ctor -]
-        public ProductService(IProductRepository productRepository)
+        public ProductService(IProductRepository productRepository, ICurrentUserService currentUserService)
         {
             _productRepository = productRepository;
+            _currentUserService = currentUserService;
 
         }
         #endregion
@@ -28,6 +32,11 @@ namespace ShopProject.Application.Services
             if (id<=0)
             {
                 return ServiceResult<GetProductDto>.NotFound("Product data was not provided.");
+            }
+
+            if(!_currentUserService.IsAdmin)
+            {
+                return ServiceResult<GetProductDto>.Forbidden(" just admin can access to edit this product.");
             }
 
             var product = await _productRepository.SelectProductById(id);
@@ -65,6 +74,10 @@ namespace ShopProject.Application.Services
             {
                 return ServiceResult<GetProductDto>.BadRequest("The product ID is invalid.");
             }
+            if (!_currentUserService.IsAdmin)
+            {
+                return ServiceResult<GetProductDto>.Forbidden(" just admin can access to edit this product.");
+            }
 
             var product = await _productRepository.SelectProductById(deleteProductDto.Id);
             if (product is null)
@@ -91,7 +104,10 @@ namespace ShopProject.Application.Services
             {
                 return ServiceResult<GetProductDto>.BadRequest("Product data was not provided.");
             }
-
+            if (!_currentUserService.IsAdmin)
+            {
+                return ServiceResult<GetProductDto>.Forbidden(" just admin can access to edit this product.");
+            }
             var product = new Product
             {
                 Name = postProductDto.Name,

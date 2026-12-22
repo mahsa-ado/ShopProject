@@ -2,9 +2,12 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ShopProject.Api.Controllers
 {
+    using Microsoft.AspNetCore.Authorization;
     using ShopProject.Application.Contracts;
     using ShopProject.Application.Dtos.ProductCategoryDtos;
+    using ShopProject.Domain.Entities.Users;
 
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class ProductCategoryController : ControllerBase
@@ -19,7 +22,8 @@ namespace ShopProject.Api.Controllers
         #endregion
 
         #region [- PutProductCategory() -]
-        [HttpPut(Name = "PutProductCategory")]
+        [Authorize(Roles =Role.Admin)]
+        [HttpPut("{id:int}",Name = "PutProductCategory")]
         public async Task<IActionResult> PutProductCategory([FromRoute]int id,[FromBody] PutProductCategoryDto putProductCategoryDto)
         {
             var result = await _productCategoryService.Put(id,putProductCategoryDto);
@@ -28,15 +32,17 @@ namespace ShopProject.Api.Controllers
         #endregion
 
         #region [- DeleteProductCategory() -]
+        [Authorize(Roles = Role.Admin)]
         [HttpDelete("{id:int}", Name = "DeleteProductCategory")]
         public async Task<IActionResult> DeleteProductCategory([FromRoute] DeleteProductCategoryDto deleteProductCategoryDto)
         {
-            var result = await _productCategoryService.Delete(deleteProductCategoryDto.Id);
+            var result = await _productCategoryService.Delete(deleteProductCategoryDto);
             return result.ToActionResult();
         }
         #endregion
 
         #region [- PostProductCategory() -]
+        [Authorize(Roles = Role.Admin)]
         [HttpPost(Name = "PostProductCategory")]
         public async Task<IActionResult> PostProductCategory([FromBody] PostProductCategoryDto postProductCategoryDto)
         {
@@ -46,6 +52,7 @@ namespace ShopProject.Api.Controllers
         #endregion
 
         #region [- GetAllProductCategory() -]
+        [AllowAnonymous]
         [HttpGet(Name = "GetAllProductCategory")]
         public async Task<IActionResult> GetAllProductCategory()
         {
@@ -55,8 +62,9 @@ namespace ShopProject.Api.Controllers
         #endregion
 
         #region [- GetByIdProductCategory() -]
+        [AllowAnonymous]
         [HttpGet("{id}", Name = "GetByIdProductCategory")]
-        public async Task<IActionResult> GetByIdProductCategory(int id)
+        public async Task<IActionResult> GetByIdProductCategory([FromQuery]int id)
         {
             var result = await _productCategoryService.GetProductCategoryById(id);
             return result.ToActionResult();

@@ -2,7 +2,10 @@ using Microsoft.AspNetCore.Mvc;
 using ShopProject.Application.Common;
 using ShopProject.Application.Contracts;
 using ShopProject.Application.Dtos.OrderDtos;
+using ShopProject.Application.Dtos.UserDtos;
+using ShopProject.Application.Security;
 using ShopProject.Domain.Entities.Orders;
+using ShopProject.Domain.Entities.Users;
 using ShopProject.Domain.Enums;
 using ShopProject.Domain.Repositories;
 
@@ -11,11 +14,14 @@ namespace ShopProject.Application.Services
     public class OrderService : IOrderService
     {
         private readonly IOrderRepository _orderRepository;
+        private readonly ICurrentUserService _currentUserService;
+
 
         #region [- Ctor -]
-        public OrderService(IOrderRepository orderRepository)
+        public OrderService(IOrderRepository orderRepository,ICurrentUserService currentUserService)
         {
             _orderRepository = orderRepository;
+            _currentUserService = currentUserService;
         }
         #endregion
 
@@ -27,13 +33,18 @@ namespace ShopProject.Application.Services
                 return ServiceResult<GetOrderDto>
                     .BadRequest("Order data was not provided.");
             }
-
+            var orders = await _orderRepository.SelectOrderById( id);
             //  DTO به Entity
             var order = new Order
             {
                 TotalPrice = putOrderDto.TotalPrice,
                 Status = putOrderDto.Status
             };
+
+            if (!_currentUserService.CanAccess(order.UserId))
+            {
+                return ServiceResult<GetOrderDto>.Forbidden("You are not allowed to access this order.");
+            }
 
             if (order is null)
             {
@@ -60,19 +71,14 @@ namespace ShopProject.Application.Services
         #region [- Post() -]
         public async Task<ServiceResult<GetOrderDto>> Post(PostOrderDto postOrderDto)
         {
+
             if (postOrderDto is null)
             {
                 return ServiceResult<GetOrderDto>.BadRequest("Order data was not provided.");
             }
 
-            if (postOrderDto.UserId <= 0  )
-            {
-                return ServiceResult<GetOrderDto>.BadRequest("Order data is invalid.");
-            }
-
             var order = new Order
             {
-                UserId = postOrderDto.UserId,
                 TotalPrice = postOrderDto.TotalPrice,
                 Status = postOrderDto.Status
             };
@@ -94,12 +100,19 @@ namespace ShopProject.Application.Services
         #region [- Delete() -]
         public async Task<ServiceResult<GetOrderDto>> Delete(DeleteOrderDto deleteOrderDto)
         {
+           
             if (deleteOrderDto.Id <= 0)
             {
                 return ServiceResult<GetOrderDto>.BadRequest("The order ID is invalid.");
             }
 
             var order = await _orderRepository.SelectOrderById(deleteOrderDto.Id);
+
+            if (!_currentUserService.CanAccess(order.UserId))
+            {
+                return ServiceResult<GetOrderDto>.Forbidden("You are not allowed to access this order.");
+            }
+
             if (order is null)
             {
                 return ServiceResult<GetOrderDto>.NotFound("Order was not found.");
@@ -121,13 +134,21 @@ namespace ShopProject.Application.Services
 
         #region [- GetOrderById() -]
         public async Task<ServiceResult<GetOrderDto?>> GetOrderById(int id)
+
         {
+
             if (id <= 0)
             {
                 return ServiceResult<GetOrderDto?>.BadRequest("The order ID is invalid.");
             }
 
             var order = await _orderRepository.SelectOrderById(id);
+            
+            if (!_currentUserService.CanAccess(order.UserId))
+            {
+                return ServiceResult<GetOrderDto>.Forbidden("You are not allowed to access this order.");
+            }
+
             if (order is null)
             {
                 return ServiceResult<GetOrderDto?>.NotFound("Order was not found.");
@@ -148,6 +169,12 @@ namespace ShopProject.Application.Services
         #region [- GetAllOrders() -]
         public async Task<ServiceResult<List<GetOrderDto>>> GetAllOrders()
         {
+            if (!_currentUserService.IsAdmin)
+            {
+                return ServiceResult<List<GetOrderDto>>.Forbidden("access Admin is required");
+            }
+
+
             var orders = await _orderRepository.SelectAllOrders();
             var ordersList = new List<GetOrderDto>();
 
@@ -171,10 +198,15 @@ namespace ShopProject.Application.Services
         #region [- GetOrdersByUserId() -]
         public async Task<ServiceResult<List<GetOrderDto>>> GetOrdersByUserId(int userId)
         {
-            if (userId <= 0)
+            if (userId <= 0) 
             {
                 return ServiceResult<List<GetOrderDto>>
                     .BadRequest("The user ID is invalid.");
+            }
+
+            if (!_currentUserService.CanAccess(userId))
+            {
+                return ServiceResult<List<GetOrderDto>>.Forbidden("You are not allowed to access this order.");
             }
 
             var orders = await _orderRepository.SelectOrdersByUserId(userId);
@@ -200,6 +232,11 @@ namespace ShopProject.Application.Services
         #region [- GetOrdersByStatus() -]
         public async Task<ServiceResult<List<GetOrderDto>>> GetOrdersByStatus(OrderStatus status)
         {
+            if (!_currentUserService.IsAdmin)
+            {
+                return ServiceResult<List<GetOrderDto>>.Forbidden("access Admin is required");
+            }
+
             if (!Enum.IsDefined(typeof(OrderStatus), status))
             {
                 return ServiceResult<List<GetOrderDto>>

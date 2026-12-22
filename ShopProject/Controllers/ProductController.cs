@@ -35,7 +35,7 @@ namespace ShopProject.Api.Controllers
         [HttpDelete("{Id:int}",Name ="DeleteProduct")]
         public async Task<IActionResult> DeleteProduct([FromRoute]DeleteProductDto deleteProductDto)
         {
-            var result = await _productApplicationService.Delete(deleteProductDto.Id);
+            var result = await _productApplicationService.Delete(deleteProductDto);
             return result.ToActionResult();
         }
         #endregion
@@ -51,6 +51,7 @@ namespace ShopProject.Api.Controllers
         #endregion
 
         #region [- GetAllProduct() -]
+        [AllowAnonymous]
         [HttpGet(Name ="GetAllProduct")]
         public async Task<IActionResult> GetAllProduct()
         {
@@ -61,9 +62,10 @@ namespace ShopProject.Api.Controllers
         #endregion
 
         #region [- GetByIdProduct() -]
-        [HttpGet("{id}",Name = "GetByIdProduct")]
+        [AllowAnonymous]
+        [HttpGet("{id:int}",Name = "GetByIdProduct")]
 
-        public async Task<IActionResult> GetByIdProduct(int id)
+        public async Task<IActionResult> GetByIdProduct([FromRoute]int id)
         {
             var result = await _productApplicationService.GetProductById(id);
 

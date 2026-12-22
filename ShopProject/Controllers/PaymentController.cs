@@ -1,18 +1,22 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using ShopProject.Application.Contracts;
 using ShopProject.Application.Dtos.PaymentDtos;
 using ShopProject.Application.Services;
+using ShopProject.Domain.Entities.Users;
 
 namespace ShopProject.Api.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class PaymentController : ControllerBase
     {
-        private readonly PaymentService _paymentService;
+        private readonly IPaymentService _paymentService;
 
         #region [- Ctor() -]
 
-        public PaymentController(PaymentService paymentService)
+        public PaymentController(IPaymentService paymentService)
         {
             _paymentService = paymentService;
         }
@@ -63,10 +67,10 @@ namespace ShopProject.Api.Controllers
 
         #endregion
 
-        #region [- GetAllPayment() -]
-
+        #region [- GetAllPayments() -]
+        [Authorize(Roles =Role.Admin)]
         [HttpGet(Name = "GetAllPayment")]
-        public async Task<IActionResult> GetAllPayment()
+        public async Task<IActionResult> GetAllPayments()
         {
             var result = await _paymentService.GetAllPayments();
             return result.ToActionResult();

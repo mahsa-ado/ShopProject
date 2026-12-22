@@ -35,6 +35,10 @@ namespace ShopProject.Application.Common
 
         public static ServiceResult<T> Unauthorized(string message)
            => new(false, (int)HttpStatusCode.Unauthorized, default, message);
+
+        public static ServiceResult<T> Forbidden(string? message )
+            => new(false, (int)HttpStatusCode.Forbidden, default, message);
+
         public IActionResult ToActionResult()
         {
             if (StatusCode == (int)HttpStatusCode.NoContent)
