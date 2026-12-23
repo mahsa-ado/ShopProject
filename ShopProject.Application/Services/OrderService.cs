@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 using ShopProject.Application.Common;
 using ShopProject.Application.Contracts;
 using ShopProject.Application.Dtos.OrderDtos;
-using ShopProject.Application.Dtos.UserDtos;
 using ShopProject.Application.Security;
 using ShopProject.Domain.Entities.Orders;
 using ShopProject.Domain.Entities.Users;
@@ -28,31 +27,26 @@ namespace ShopProject.Application.Services
         #region [- Put() -]
         public async Task<ServiceResult<GetOrderDto>> Put(int id,PutOrderDto putOrderDto)
         {
-            if (putOrderDto is null)
+            if (putOrderDto is null||id<=0)
             {
                 return ServiceResult<GetOrderDto>
                     .BadRequest("Order data was not provided.");
             }
-            var orders = await _orderRepository.SelectOrderById( id);
-            //  DTO به Entity
-            var order = new Order
-            {
-                TotalPrice = putOrderDto.TotalPrice,
-                Status = putOrderDto.Status
-            };
-
-            if (!_currentUserService.CanAccess(order.UserId))
-            {
-                return ServiceResult<GetOrderDto>.Forbidden("You are not allowed to access this order.");
-            }
-
+            var order = await _orderRepository.SelectOrderById( id);
             if (order is null)
             {
                 return ServiceResult<GetOrderDto>
                     .BadRequest("Order  was not provided");
             }
 
-            // ارسال Entity به Repository
+            if (!_currentUserService.IsAdmin)
+            {
+                return ServiceResult<GetOrderDto>.Forbidden("Only administrators can update an order.");
+            }
+            //  DTO to Entity
+            order.TotalPrice = putOrderDto.TotalPrice;
+            order.Status = putOrderDto.Status;
+         
             await _orderRepository.Update(order);
 
             // تبدیل Entity به DTO خروجی
@@ -71,16 +65,23 @@ namespace ShopProject.Application.Services
         #region [- Post() -]
         public async Task<ServiceResult<GetOrderDto>> Post(PostOrderDto postOrderDto)
         {
-
             if (postOrderDto is null)
             {
-                return ServiceResult<GetOrderDto>.BadRequest("Order data was not provided.");
+                return ServiceResult<GetOrderDto>
+                    .BadRequest("Order data was not provided.");
+            }
+
+            if ( _currentUserService.UserId != postOrderDto.UserId)
+            {
+                return ServiceResult<GetOrderDto>
+                    .Forbidden("Only the authenticated user can create an order.");
             }
 
             var order = new Order
             {
-                TotalPrice = postOrderDto.TotalPrice,
-                Status = postOrderDto.Status
+                UserId = _currentUserService.UserId.Value,
+                TotalPrice = 0,
+                Status = OrderStatus.Pending 
             };
 
             await _orderRepository.Insert(order);
@@ -108,14 +109,15 @@ namespace ShopProject.Application.Services
 
             var order = await _orderRepository.SelectOrderById(deleteOrderDto.Id);
 
-            if (!_currentUserService.CanAccess(order.UserId))
-            {
-                return ServiceResult<GetOrderDto>.Forbidden("You are not allowed to access this order.");
-            }
-
             if (order is null)
             {
                 return ServiceResult<GetOrderDto>.NotFound("Order was not found.");
+            }
+
+
+            if (!_currentUserService.CanAccess(order.UserId))
+            {
+                return ServiceResult<GetOrderDto>.Forbidden("You are not allowed to access this order.");
             }
 
             var orderDto = new GetOrderDto
@@ -143,15 +145,16 @@ namespace ShopProject.Application.Services
             }
 
             var order = await _orderRepository.SelectOrderById(id);
-            
-            if (!_currentUserService.CanAccess(order.UserId))
-            {
-                return ServiceResult<GetOrderDto>.Forbidden("You are not allowed to access this order.");
-            }
 
             if (order is null)
             {
                 return ServiceResult<GetOrderDto?>.NotFound("Order was not found.");
+            }
+
+
+            if (!_currentUserService.CanAccess(order.UserId))
+            {
+                return ServiceResult<GetOrderDto>.Forbidden("You are not allowed to access this order.");
             }
 
             var orderDto = new GetOrderDto

@@ -56,6 +56,23 @@ namespace ShopProject.Application.Services
                 return ServiceResult<GetPaymentDto>.Forbidden(
                     "You are not allowed to access this order.");
             }
+            //check status
+
+            if (order.Status==OrderStatus.Cancelled)
+            {
+                return ServiceResult<GetPaymentDto>.BadRequest("A cancelled order cannot be paid.");       
+            }
+            var existingPayments= await _paymentRepository.SelectPaymentsByOrderId(order.Id);
+            if (existingPayments.Any(payment => payment.Status == PaymentStatus.Paid))
+            {
+                return ServiceResult<GetPaymentDto>.BadRequest("This order has already been paid");
+            }
+            if (existingPayments.Any(payment => payment.Status == PaymentStatus.Pending))
+            {
+                return ServiceResult<GetPaymentDto>
+                    .BadRequest("A payment for this order is already pending.");
+            }
+
 
             //  Mapping DTO + Order to Payment
             var payment = new Payment

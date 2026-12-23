@@ -93,7 +93,7 @@ namespace ShopProject.Api.Controllers
 
         #region [- Login() -]
         [AllowAnonymous]
-        [HttpPost(Name = "Login")]
+        [HttpPost("login",Name = "Login")]
         public async Task<IActionResult> Login([FromBody] LoginUserDto loginUserDto)
         {
             var result = await _userService.Login(loginUserDto);

@@ -7,7 +7,7 @@ namespace ShopProject.Application.Contracts
     {
        
         #region [- Post() -]
-        Task<ServiceResult<GetShoppingCartDto>> Post(PostShoppingCartDto postShoppingCartDto);
+        Task<ServiceResult<GetShoppingCartDto>> Post();
         #endregion
 
         #region [- Delete() -]

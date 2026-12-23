@@ -13,6 +13,7 @@ namespace ShopProject.Application.Services
         private readonly ICartItemRepository _cartItemRepository;
         private readonly ICurrentUserService _currentUserService;
         private readonly IProductRepository _productRepository;
+        private readonly IOrderRepository _orderRepository;
         private readonly  IShoppingCartRepository _shoppingCartRepository;
 
 
@@ -21,13 +22,15 @@ namespace ShopProject.Application.Services
             ICartItemRepository cartItemRepository,
             IProductRepository productRepository,
             ICurrentUserService currentUserService,
-            IShoppingCartRepository shoppingCartRepository
+            IShoppingCartRepository shoppingCartRepository,
+            IOrderRepository orderRepository
             )
         {
             _cartItemRepository = cartItemRepository;
             _productRepository = productRepository;
             _currentUserService=currentUserService;
             _shoppingCartRepository = shoppingCartRepository;
+            _orderRepository = orderRepository;
                 }
         #endregion
 
@@ -200,7 +203,7 @@ namespace ShopProject.Application.Services
                     .NotFound("Cart item was not found.");
             }
             //
-            var shoppingCart = await _shoppingCartRepository.SelectShoppingCartById(cartItemId);
+            var shoppingCart = await _shoppingCartRepository.SelectShoppingCartById(cartItem.CartId);
 
             if (shoppingCart is null)
             {
@@ -259,7 +262,15 @@ namespace ShopProject.Application.Services
                 return ServiceResult<GetCartItemDto>
                     .BadRequest("Cart item ID and amount must be greater than zero.");
             }
-            var shoppingCart = await _shoppingCartRepository.SelectShoppingCartById(cartItemId);
+            
+            var cartItem = await _cartItemRepository.SelectCartItemById(cartItemId);
+            if (cartItem is null)
+            {
+                return ServiceResult<GetCartItemDto>
+                    .NotFound("Cart item was not found.");
+            }
+
+            var shoppingCart = await _shoppingCartRepository.SelectShoppingCartById(cartItem.CartId);
 
             if (shoppingCart is null)
             {
@@ -273,12 +284,7 @@ namespace ShopProject.Application.Services
                 return ServiceResult<GetCartItemDto>
                     .Forbidden("Only the cart owner can access this cart.");
             }
-            var cartItem = await _cartItemRepository.SelectCartItemById(cartItemId);
-            if (cartItem is null)
-            {
-                return ServiceResult<GetCartItemDto>
-                    .NotFound("Cart item was not found.");
-            }
+            
 
             if (amount >= cartItem.Quantity)
             {
@@ -315,6 +321,29 @@ namespace ShopProject.Application.Services
             {
                 return ServiceResult<GetCartItemDto>
                     .NotFound("Cart item was not found.");
+            }
+            var shoppingCart= await _shoppingCartRepository.SelectShoppingCartById(cartItem.CartId);
+
+
+            if (shoppingCart is null)
+            {
+                return ServiceResult<GetCartItemDto>
+                    .NotFound("Shopping cart was not found.");
+            }
+
+           var order = await _orderRepository
+                .SelectOrderById(shoppingCart.OrderId);
+
+            if (order is null)
+            {
+                return ServiceResult<GetCartItemDto>
+                    .NotFound("Order was not found.");
+            }
+            // authorize
+            if (_currentUserService.UserId != order.UserId)
+            {
+                return ServiceResult<GetCartItemDto>
+                    .Forbidden("Only the cart owner can access this cart.");
             }
 
             cartItem.Quantity = quantity;

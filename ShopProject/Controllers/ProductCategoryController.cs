@@ -63,8 +63,8 @@ namespace ShopProject.Api.Controllers
 
         #region [- GetByIdProductCategory() -]
         [AllowAnonymous]
-        [HttpGet("{id}", Name = "GetByIdProductCategory")]
-        public async Task<IActionResult> GetByIdProductCategory([FromQuery]int id)
+        [HttpGet("{id:int}", Name = "GetByIdProductCategory")]
+        public async Task<IActionResult> GetByIdProductCategory([FromRoute]int id)
         {
             var result = await _productCategoryService.GetProductCategoryById(id);
             return result.ToActionResult();

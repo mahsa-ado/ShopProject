@@ -30,8 +30,8 @@ namespace ShopProject.Api.Controllers
         #endregion
 
         #region [- PutCartItem() -]
-        [HttpPut(Name = "PutCartItem")]
-        public async Task<IActionResult> PutCartItem( int id,[FromBody] PutCartItemDto putCartItemDto)
+        [HttpPut("{id:int}",Name = "PutCartItem")]
+        public async Task<IActionResult> PutCartItem( [FromRoute]int id,[FromBody] PutCartItemDto putCartItemDto)
         {
             var result = await _cartItemService.PutCartItem(id,putCartItemDto);
             return result.ToActionResult();

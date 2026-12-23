@@ -9,11 +9,14 @@ namespace ShopProject.Infrastructure.Configurations
         public void Configure(EntityTypeBuilder<ShoppingCart> builder)
         {
             builder.HasKey(entity => entity.Id);
+            builder.HasOne(cart => cart.User)
+                   .WithMany()
+                   .HasForeignKey(cart => cart.UserId)
+                   .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(cart => cart.Order)
-                .WithOne()
-                .HasForeignKey<ShoppingCart>(cart => cart.OrderId)
-                .OnDelete(DeleteBehavior.Cascade);
+            builder.HasIndex(cart => cart.UserId)
+                .IsUnique();
+
         }
     }
 }

@@ -31,7 +31,6 @@ namespace ShopProject.Api.Controllers
         #endregion
 
         #region [- Post() -]
-        [AllowAnonymous]
         [HttpPost(Name = "PostOrder")]
         public async Task<IActionResult> Post([FromBody] PostOrderDto postOrderDto)
         {
@@ -69,7 +68,6 @@ namespace ShopProject.Api.Controllers
         #endregion
 
         #region [- GetByUserIdOrder() -]
-        [Authorize(Roles = Role.Admin)]
         [HttpGet("user/{userId:int}", Name= "GetByUserIdOrder")]
         public async Task<IActionResult > GetByUserIdOrder( [FromRoute]int userId)
         {
@@ -81,7 +79,7 @@ namespace ShopProject.Api.Controllers
         #region [- GetByStatusOrder() -]
         [Authorize(Roles = Role.Admin)]
         [HttpGet("status/{status}", Name = "GetByStatusOrder")]
-        public async Task<IActionResult> GetByStatusOrder([FromQuery]OrderStatus status)
+        public async Task<IActionResult> GetByStatusOrder([FromRoute]OrderStatus status)
         {
             var result = await _orderService.GetOrdersByStatus(status);
             return result.ToActionResult();

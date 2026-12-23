@@ -68,6 +68,7 @@ namespace ShopProject.Infrastructure.Persistence.Repositories
             {
                 return await _projectDbContext.ShoppingCarts
                     .AsNoTracking()
+                    .Include(cart=>cart.Order)
                     .FirstOrDefaultAsync(cart => cart.Id == id);
             }
             catch (Exception)

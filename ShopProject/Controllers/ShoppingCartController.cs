@@ -20,11 +20,10 @@ namespace ShopProject.Api.Controllers
         #endregion
 
         #region [- PostShoppingCart() -]
-        [AllowAnonymous]
         [HttpPost(Name = "PostShoppingCart")]
-        public async Task<IActionResult> PostShoppingCart([FromBody] PostShoppingCartDto postShoppingCartDto)
+        public async Task<IActionResult> PostShoppingCart()
         {
-            var result = await _shoppingCartService.Post(postShoppingCartDto);
+            var result = await _shoppingCartService.Post();
             return result.ToActionResult();
         }
         #endregion

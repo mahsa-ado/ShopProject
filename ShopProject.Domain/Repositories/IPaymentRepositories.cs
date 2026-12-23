@@ -29,6 +29,11 @@ namespace ShopProject.Domain.Services.Contracts
 
         #endregion
 
+        #region [- SelectPaymentsByOrderId() -]
+        Task<List<Payment>> SelectPaymentsByOrderId(int orderId);
+
+        #endregion
+
         #region [- SelectAllPayments() -]
 
         Task<List<Payment>> SelectAllPayments();

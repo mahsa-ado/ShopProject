@@ -102,8 +102,14 @@ namespace ShopProject.Application.Services
                 return ServiceResult<GetOrderItemDto>
                     .NotFound("Order item was not found.");
             }
-            //authorize
+            
             var order = await _orderRepository.SelectOrderById(orderItem.OrderId);
+            if (order is null)
+            {
+                return ServiceResult<GetOrderItemDto>
+                    .NotFound("Order item was not found.");
+            }
+            //authorize
 
             if (_currentUserService.UserId != order.UserId)
             {
@@ -158,6 +164,11 @@ namespace ShopProject.Application.Services
                     .NotFound("Order item was not found.");
             }
             var order = await _orderRepository.SelectOrderById(orderItem.OrderId);
+            if (order is null)
+            {
+                return ServiceResult<GetOrderItemDto>
+                    .NotFound("Order item was not found.");
+            }
 
             if (_currentUserService.UserId!=order.UserId)
             {
@@ -196,6 +207,11 @@ namespace ShopProject.Application.Services
                     .NotFound("Order item was not found.");
             }
             var order = await _orderRepository.SelectOrderById(orderItem.OrderId);
+            if (orderItem is null)
+            {
+                return ServiceResult<GetOrderItemDto?>
+                    .NotFound("Order item was not found.");
+            }
 
             if (!_currentUserService.CanAccess(order.UserId))
             {

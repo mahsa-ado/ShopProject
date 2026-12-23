@@ -77,7 +77,6 @@ namespace ShopProject.Infrastructure.Repositories
         #endregion
         
         #region [- SelectPaymentByUserId() -]
-
         public async Task<List<Payment>> SelectPaymentByUserId(int userId)
         {
             try
@@ -92,6 +91,24 @@ namespace ShopProject.Infrastructure.Repositories
             {
                 throw;
             }
+        }
+
+        #endregion
+
+        #region [- SelectPaymentsByOrderId() -]
+        public async Task<List<Payment>> SelectPaymentsByOrderId(int orderId)
+        {
+            try
+            {
+                return await _projectDbContext.Payments.AsNoTracking()
+                   .Include(p => p.OrderId == orderId)
+                   .ToListAsync();
+            }
+            catch
+            {
+                throw;
+            }
+
         }
 
         #endregion

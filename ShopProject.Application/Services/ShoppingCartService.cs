@@ -1,7 +1,9 @@
 using ShopProject.Application.Common;
 using ShopProject.Application.Contracts;
+using ShopProject.Application.Dtos.OrderItemDtos;
 using ShopProject.Application.Dtos.PaymentDtos;
 using ShopProject.Application.Dtos.ShoppingCartDtos;
+using ShopProject.Application.Dtos.UserDtos;
 using ShopProject.Application.Security;
 using ShopProject.Domain.Entities.Orders;
 using ShopProject.Domain.Entities.ShoppingCarts;
@@ -25,24 +27,18 @@ namespace ShopProject.Application.Services
         #endregion
 
         #region [- Post() -]
-        public async Task<ServiceResult<GetShoppingCartDto>> Post(PostShoppingCartDto postShoppingCartDto)
+        public async Task<ServiceResult<GetShoppingCartDto>> Post()
         {
-            if (postShoppingCartDto is null)
+            var userId= _currentUserService .UserId;
+            if (userId is null|| userId <= 0)
             {
                 return ServiceResult<GetShoppingCartDto>
-                    .BadRequest("Shopping cart data was not provided.");
+                    .BadRequest("user id is not valid.");
             }
-
-            if (postShoppingCartDto.OrderId <= 0)
-            {
-                return ServiceResult<GetShoppingCartDto>
-                    .BadRequest("Order ID is invalid.");
-            }
-            var  order= await _orderRepository.SelectOrderById(postShoppingCartDto.OrderId);
 
             var shoppingCart = new ShoppingCart
             {
-                OrderId = postShoppingCartDto.OrderId,
+                UserId = userId.Value,
             };
             
             await _shoppingCartRepository.InsertItemInShoppingCart(shoppingCart);
@@ -50,7 +46,7 @@ namespace ShopProject.Application.Services
             var shoppingCartDto = new GetShoppingCartDto
             {
                 Id = shoppingCart.Id,
-                OrderId = shoppingCart.OrderId
+                UserId = shoppingCart.UserId
             };
 
             return ServiceResult<GetShoppingCartDto>
@@ -74,6 +70,11 @@ namespace ShopProject.Application.Services
                     .NotFound("Shopping cart was not found.");
             }
             var order = await _orderRepository.SelectOrderById(deleteShoppingCartDto.Id);
+            if (order is null)
+            {
+                return ServiceResult<GetShoppingCartDto>
+                    .NotFound("Order item was not found.");
+            }
 
             if (!_currentUserService.CanAccess(order.UserId))
             {
@@ -104,18 +105,27 @@ namespace ShopProject.Application.Services
             }
 
             var shoppingCart = await _shoppingCartRepository.SelectShoppingCartById(id);
-               
-
             if (shoppingCart is null)
             {
                 return ServiceResult<GetShoppingCartDto?>
                     .NotFound("Shopping cart was not found.");
             }
+            var order=await _orderRepository.SelectOrderById(id);
+            if (order is null)
+            {
+                return ServiceResult<GetShoppingCartDto?>
+                    .NotFound("Shopping cart was not found.");
+            }
+            //authorize
+            if (_currentUserService.UserId!=order?.UserId)
+            {
+                return ServiceResult<GetShoppingCartDto?>.Forbidden("You are not allowed to access this shopping cart.");
+            }
 
             var shoppingCartDto = new GetShoppingCartDto
             {
                 Id = shoppingCart.Id,
-                OrderId = shoppingCart.OrderId
+                UserId= shoppingCart.UserId
             };
 
             return ServiceResult<GetShoppingCartDto?>
