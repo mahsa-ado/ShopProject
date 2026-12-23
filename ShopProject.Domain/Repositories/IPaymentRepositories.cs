@@ -19,7 +19,7 @@ namespace ShopProject.Domain.Services.Contracts
         #endregion
 
         #region [- SelectPaymentById() -]
-        public Task<Payment> SelectPaymentById(int id);
+        Task<Payment?> SelectPaymentById(int id);
 
         #endregion
 

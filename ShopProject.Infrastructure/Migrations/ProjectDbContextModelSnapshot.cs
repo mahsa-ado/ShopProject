@@ -192,12 +192,12 @@ namespace ShopProject.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("OrderId")
+                    b.Property<int>("UserId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("OrderId")
+                    b.HasIndex("UserId")
                         .IsUnique();
 
                     b.ToTable("ShoppingCarts");
@@ -314,13 +314,13 @@ namespace ShopProject.Infrastructure.Migrations
 
             modelBuilder.Entity("ShopProject.Domain.Entities.ShoppingCarts.ShoppingCart", b =>
                 {
-                    b.HasOne("ShopProject.Domain.Entities.Orders.Order", "Order")
-                        .WithOne()
-                        .HasForeignKey("ShopProject.Domain.Entities.ShoppingCarts.ShoppingCart", "OrderId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                    b.HasOne("ShopProject.Domain.Entities.Users.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Order");
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("ShopProject.Domain.Entities.ShoppingCarts.ShoppingCart", b =>

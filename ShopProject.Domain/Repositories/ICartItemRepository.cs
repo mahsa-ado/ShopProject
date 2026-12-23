@@ -19,5 +19,7 @@ namespace ShopProject.Domain.Repositories
         #region [- SelectCartItemById() -]
         Task<CartItem?> SelectCartItemById(int id);
         #endregion
+
+        Task<List<CartItem>> SelectCartItemsByCartId(int cartId);
     }
 }

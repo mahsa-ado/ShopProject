@@ -11,6 +11,7 @@ namespace ShopProject.Application.Contracts
         #endregion
 
         #region [- Post() -]
+        // Checkout accepts the cart ID; the service derives the owner, total, and status.
         Task<ServiceResult<GetOrderDto>> Post(PostOrderDto postOrderDto);
         #endregion
 

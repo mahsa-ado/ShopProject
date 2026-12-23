@@ -13,7 +13,6 @@ namespace ShopProject.Application.Services
         private readonly ICartItemRepository _cartItemRepository;
         private readonly ICurrentUserService _currentUserService;
         private readonly IProductRepository _productRepository;
-        private readonly IOrderRepository _orderRepository;
         private readonly  IShoppingCartRepository _shoppingCartRepository;
 
 
@@ -22,15 +21,13 @@ namespace ShopProject.Application.Services
             ICartItemRepository cartItemRepository,
             IProductRepository productRepository,
             ICurrentUserService currentUserService,
-            IShoppingCartRepository shoppingCartRepository,
-            IOrderRepository orderRepository
+            IShoppingCartRepository shoppingCartRepository
             )
         {
             _cartItemRepository = cartItemRepository;
             _productRepository = productRepository;
             _currentUserService=currentUserService;
             _shoppingCartRepository = shoppingCartRepository;
-            _orderRepository = orderRepository;
                 }
         #endregion
 
@@ -57,7 +54,7 @@ namespace ShopProject.Application.Services
             }
 
             // authorize
-            if (    _currentUserService.UserId != shoppingCart.Order.UserId)
+            if (    _currentUserService.UserId != shoppingCart.UserId)
             {
                 return ServiceResult<GetCartItemDto>
                     .Forbidden("Only the cart owner can access this cart.");
@@ -119,7 +116,7 @@ namespace ShopProject.Application.Services
                     .NotFound("Shopping cart was not found.");
             }
             //authorize
-            if (_currentUserService.UserId != shoppingCart.Order.UserId)
+            if (_currentUserService.UserId != shoppingCart.UserId)
             {
                 return ServiceResult<GetCartItemDto>
                     .Forbidden("Only the cart owner can access this cart.");
@@ -167,7 +164,7 @@ namespace ShopProject.Application.Services
                     .NotFound("Shopping cart was not found.");
             }
             //authorize
-            if (_currentUserService.UserId != shoppingCart.Order.UserId)
+            if (_currentUserService.UserId != shoppingCart.UserId)
             {
                 return ServiceResult<GetCartItemDto>
                     .Forbidden("Only the cart owner can access this cart.");
@@ -212,7 +209,7 @@ namespace ShopProject.Application.Services
             }
 
             // authorize
-            if (_currentUserService.UserId != shoppingCart.Order.UserId)
+            if (_currentUserService.UserId != shoppingCart.UserId)
             {
                 return ServiceResult<GetCartItemDto>
                     .Forbidden("Only the cart owner can access this cart.");
@@ -279,7 +276,7 @@ namespace ShopProject.Application.Services
             }
 
             // authorize
-            if (_currentUserService.UserId != shoppingCart.Order.UserId)
+            if (_currentUserService.UserId != shoppingCart.UserId)
             {
                 return ServiceResult<GetCartItemDto>
                     .Forbidden("Only the cart owner can access this cart.");
@@ -331,16 +328,8 @@ namespace ShopProject.Application.Services
                     .NotFound("Shopping cart was not found.");
             }
 
-           var order = await _orderRepository
-                .SelectOrderById(shoppingCart.OrderId);
-
-            if (order is null)
-            {
-                return ServiceResult<GetCartItemDto>
-                    .NotFound("Order was not found.");
-            }
             // authorize
-            if (_currentUserService.UserId != order.UserId)
+            if (_currentUserService.UserId != shoppingCart.UserId)
             {
                 return ServiceResult<GetCartItemDto>
                     .Forbidden("Only the cart owner can access this cart.");

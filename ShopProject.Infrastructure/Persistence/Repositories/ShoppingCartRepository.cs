@@ -68,7 +68,6 @@ namespace ShopProject.Infrastructure.Persistence.Repositories
             {
                 return await _projectDbContext.ShoppingCarts
                     .AsNoTracking()
-                    .Include(cart=>cart.Order)
                     .FirstOrDefaultAsync(cart => cart.Id == id);
             }
             catch (Exception)
@@ -78,22 +77,12 @@ namespace ShopProject.Infrastructure.Persistence.Repositories
         }
         #endregion
 
-        #region [- SelectShoppingCartByOrderId() -]
-        public async Task<ShoppingCart?> SelectShoppingCartByOrderId(int orderId)
+        public async Task<ShoppingCart?> SelectShoppingCartByUserId(int userId)
         {
-            try
-            {
-                return await _projectDbContext.ShoppingCarts
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(cart => cart.OrderId == orderId);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return await _projectDbContext.ShoppingCarts
+                .AsNoTracking()
+                .FirstOrDefaultAsync(cart => cart.UserId == userId);
         }
-        #endregion
-
 
     }
 }

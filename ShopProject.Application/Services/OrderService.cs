@@ -1,12 +1,13 @@
-using Microsoft.AspNetCore.Mvc;
 using ShopProject.Application.Common;
 using ShopProject.Application.Contracts;
 using ShopProject.Application.Dtos.OrderDtos;
 using ShopProject.Application.Security;
 using ShopProject.Domain.Entities.Orders;
-using ShopProject.Domain.Entities.Users;
+using ShopProject.Domain.Entities.Products;
+using ShopProject.Domain.Entities.ShoppingCarts;
 using ShopProject.Domain.Enums;
 using ShopProject.Domain.Repositories;
+using ShopProject.Domain.Services.Contracts;
 
 namespace ShopProject.Application.Services
 {
@@ -14,25 +15,45 @@ namespace ShopProject.Application.Services
     {
         private readonly IOrderRepository _orderRepository;
         private readonly ICurrentUserService _currentUserService;
+        private readonly IShoppingCartRepository _shoppingCartRepository;
+        private readonly ICartItemRepository _cartItemRepository;
+        private readonly IOrderItemRepository _orderItemRepository;
+        private readonly IProductRepository _productRepository;
+        private readonly ITransactionalExecutor _transactionalExecutor;
+        private readonly IPaymentRepository _paymentRepository;
 
 
         #region [- Ctor -]
-        public OrderService(IOrderRepository orderRepository,ICurrentUserService currentUserService)
+        public OrderService(
+            IOrderRepository orderRepository,
+            ICurrentUserService currentUserService,
+            IShoppingCartRepository shoppingCartRepository,
+            ICartItemRepository cartItemRepository,
+            IOrderItemRepository orderItemRepository,
+            IProductRepository productRepository,
+            ITransactionalExecutor transactionalExecutor,
+            IPaymentRepository paymentRepository)
         {
             _orderRepository = orderRepository;
             _currentUserService = currentUserService;
+            _shoppingCartRepository = shoppingCartRepository;
+            _cartItemRepository = cartItemRepository;
+            _orderItemRepository = orderItemRepository;
+            _productRepository = productRepository;
+            _transactionalExecutor = transactionalExecutor;
+            _paymentRepository = paymentRepository;
         }
         #endregion
 
         #region [- Put() -]
-        public async Task<ServiceResult<GetOrderDto>> Put(int id,PutOrderDto putOrderDto)
+        public async Task<ServiceResult<GetOrderDto>> Put(int id, PutOrderDto putOrderDto)
         {
-            if (putOrderDto is null||id<=0)
+            if (putOrderDto is null || id <= 0)
             {
                 return ServiceResult<GetOrderDto>
                     .BadRequest("Order data was not provided.");
             }
-            var order = await _orderRepository.SelectOrderById( id);
+            var order = await _orderRepository.SelectOrderById(id);
             if (order is null)
             {
                 return ServiceResult<GetOrderDto>
@@ -43,22 +64,24 @@ namespace ShopProject.Application.Services
             {
                 return ServiceResult<GetOrderDto>.Forbidden("Only administrators can update an order.");
             }
-            //  DTO to Entity
-            order.TotalPrice = putOrderDto.TotalPrice;
+            // قیمت را checkout از دیتابیس محاسبه می‌کند و Processing را پرداخت موفق تنظیم می‌کند.
+            // مدیر فقط مرحله‌ی ارسال و تحویل را ثبت می‌کند.
+            var isAllowedTransition =
+                (order.Status == OrderStatus.Processing && putOrderDto.Status == OrderStatus.Shipped) ||
+                (order.Status == OrderStatus.Shipped && putOrderDto.Status == OrderStatus.Delivered);
+
+            if (!isAllowedTransition)
+            {
+                return ServiceResult<GetOrderDto>
+                    .BadRequest("The requested order status transition is not allowed.");
+            }
+
             order.Status = putOrderDto.Status;
          
             await _orderRepository.Update(order);
 
             // تبدیل Entity به DTO خروجی
-            var orderDto = new GetOrderDto
-            {
-                Id = order.Id,
-                UserId = order.UserId,
-                TotalPrice = order.TotalPrice,
-                Status = order.Status
-            };
-
-            return ServiceResult<GetOrderDto>.Success(orderDto);
+            return ServiceResult<GetOrderDto>.Success(ToDto(order));
         }
         #endregion
 
@@ -67,70 +90,156 @@ namespace ShopProject.Application.Services
         {
             if (postOrderDto is null)
             {
-                return ServiceResult<GetOrderDto>
-                    .BadRequest("Order data was not provided.");
+                return ServiceResult<GetOrderDto>.BadRequest("Order data was not provided.");
             }
 
-            if ( _currentUserService.UserId != postOrderDto.UserId)
+            if (postOrderDto.CartId <= 0)
             {
-                return ServiceResult<GetOrderDto>
-                    .Forbidden("Only the authenticated user can create an order.");
+                return ServiceResult<GetOrderDto>.BadRequest("The shopping cart ID is invalid.");
+            }
+
+            var userId = _currentUserService.UserId;
+            if (userId is null)
+            {
+                return ServiceResult<GetOrderDto>.Unauthorized("You must be logged in to check out.");
+            }
+
+            return await _transactionalExecutor.ExecuteSerializableAsync(
+                () => CheckoutCart(postOrderDto.CartId, userId.Value),
+                result => result.IsSuccess);
+        }
+
+        private async Task<ServiceResult<GetOrderDto>> CheckoutCart(int cartId, int userId)
+        {
+            var cart = await _shoppingCartRepository.SelectShoppingCartById(cartId);
+            if (cart is null)
+            {
+                return ServiceResult<GetOrderDto>.NotFound("Shopping cart was not found.");
+            }
+
+            if (cart.UserId != userId)
+            {
+                return ServiceResult<GetOrderDto>.Forbidden("Only the cart owner can check out this cart.");
+            }
+
+            var cartItems = await _cartItemRepository.SelectCartItemsByCartId(cart.Id);
+            if (cartItems.Count == 0)
+            {
+                return ServiceResult<GetOrderDto>.BadRequest("The shopping cart is empty.");
+            }
+
+            // Check every product and its stock before changing anything.
+            var checkoutItems = new List<(List<CartItem> Items, Product Product, int Quantity)>();
+            decimal totalPrice = 0m;
+
+            foreach (var group in cartItems.GroupBy(item => item.ProductId))
+            {
+                var product = await _productRepository.SelectProductById(group.Key);
+                if (product is null)
+                {
+                    return ServiceResult<GetOrderDto>
+                        .NotFound($"Product with ID {group.Key} was not found.");
+                }
+
+                var quantity = group.Sum(item => (long)item.Quantity);
+                if (quantity <= 0 || quantity > int.MaxValue || product.Stock < quantity)
+                {
+                    return ServiceResult<GetOrderDto>
+                        .BadRequest($"There is not enough stock for product '{product.Name}'.");
+                }
+
+                totalPrice += product.Price * quantity;
+                checkoutItems.Add((group.ToList(), product, (int)quantity));
             }
 
             var order = new Order
             {
-                UserId = _currentUserService.UserId.Value,
-                TotalPrice = 0,
-                Status = OrderStatus.Pending 
+                UserId = userId,
+                TotalPrice = totalPrice,
+                Status = OrderStatus.Pending
             };
 
             await _orderRepository.Insert(order);
 
-            var orderDto = new GetOrderDto
+            foreach (var (items, product, quantity) in checkoutItems)
             {
-                Id = order.Id,
-                UserId = order.UserId,
-                TotalPrice = order.TotalPrice,
-                Status = order.Status
-            };
+                foreach (var item in items)
+                {
+                    await _orderItemRepository.Insert(new OrderItem
+                    {
+                        OrderId = order.Id,
+                        ProductId = product.Id,
+                        UnitPrice = product.Price,
+                        Quantity = item.Quantity
+                    });
+                }
 
-            return ServiceResult<GetOrderDto>.Created(orderDto);
+                product.Stock -= quantity;
+                await _productRepository.Update(product);
+
+                foreach (var item in items)
+                {
+                    await _cartItemRepository.DeleteCartItem(item);
+                }
+            }
+
+            return ServiceResult<GetOrderDto>.Created(ToDto(order));
         }
         #endregion
 
         #region [- Delete() -]
         public async Task<ServiceResult<GetOrderDto>> Delete(DeleteOrderDto deleteOrderDto)
         {
-           
-            if (deleteOrderDto.Id <= 0)
+            if (deleteOrderDto is null || deleteOrderDto.Id <= 0)
             {
                 return ServiceResult<GetOrderDto>.BadRequest("The order ID is invalid.");
             }
 
-            var order = await _orderRepository.SelectOrderById(deleteOrderDto.Id);
-
-            if (order is null)
+            return await _transactionalExecutor.ExecuteSerializableAsync(async () =>
             {
-                return ServiceResult<GetOrderDto>.NotFound("Order was not found.");
-            }
+                var order = await _orderRepository.SelectOrderById(deleteOrderDto.Id);
+                if (order is null)
+                {
+                    return ServiceResult<GetOrderDto>.NotFound("Order was not found.");
+                }
 
+                if (!_currentUserService.CanAccess(order.UserId))
+                {
+                    return ServiceResult<GetOrderDto>.Forbidden("You are not allowed to access this order.");
+                }
 
-            if (!_currentUserService.CanAccess(order.UserId))
-            {
-                return ServiceResult<GetOrderDto>.Forbidden("You are not allowed to access this order.");
-            }
+                if (order.Status != OrderStatus.Pending)
+                {
+                    return ServiceResult<GetOrderDto>
+                        .BadRequest("Only a pending order can be cancelled.");
+                }
 
-            var orderDto = new GetOrderDto
-            {
-                Id = order.Id,
-                UserId = order.UserId,
-                TotalPrice = order.TotalPrice,
-                Status = order.Status
-            };
+                var payments = await _paymentRepository.SelectPaymentsByOrderId(order.Id);
+                if (payments.Any(payment => payment.Status is PaymentStatus.Pending or PaymentStatus.Paid))
+                {
+                    return ServiceResult<GetOrderDto>
+                        .BadRequest("An order with a pending or successful payment cannot be cancelled.");
+                }
 
-            await _orderRepository.Delete(order);
+                var orderItems = await _orderItemRepository.SelectOrderItemsByOrderId(order.Id);
+                foreach (var orderItem in orderItems)
+                {
+                    var product = await _productRepository.SelectProductById(orderItem.ProductId);
+                    if (product is null)
+                    {
+                        return ServiceResult<GetOrderDto>
+                            .NotFound($"Product with ID {orderItem.ProductId} was not found.");
+                    }
 
-            return ServiceResult<GetOrderDto>.Success(orderDto);
+                    product.Stock += orderItem.Quantity;
+                    await _productRepository.Update(product);
+                }
+
+                order.Status = OrderStatus.Cancelled;
+                await _orderRepository.Update(order);
+
+                return ServiceResult<GetOrderDto>.Success(ToDto(order));
+            }, result => result.IsSuccess);
         }
         #endregion
 
@@ -157,15 +266,7 @@ namespace ShopProject.Application.Services
                 return ServiceResult<GetOrderDto>.Forbidden("You are not allowed to access this order.");
             }
 
-            var orderDto = new GetOrderDto
-            {
-                Id = order.Id,
-                UserId = order.UserId,
-                TotalPrice = order.TotalPrice,
-                Status = order.Status
-            };
-
-            return ServiceResult<GetOrderDto?>.Success(orderDto);
+            return ServiceResult<GetOrderDto?>.Success(ToDto(order));
         }
         #endregion
 
@@ -179,22 +280,8 @@ namespace ShopProject.Application.Services
 
 
             var orders = await _orderRepository.SelectAllOrders();
-            var ordersList = new List<GetOrderDto>();
-
-            foreach (var order in orders)
-            {
-                var orderDto = new GetOrderDto
-                {
-                    Id = order.Id,
-                    UserId = order.UserId,
-                    TotalPrice = order.TotalPrice,
-                    Status = order.Status
-                };
-
-                ordersList.Add(orderDto);
-            }
-
-            return ServiceResult<List<GetOrderDto>>.Success(ordersList);
+            return ServiceResult<List<GetOrderDto>>
+                .Success(orders.Select(ToDto).ToList());
         }
         #endregion
 
@@ -213,22 +300,8 @@ namespace ShopProject.Application.Services
             }
 
             var orders = await _orderRepository.SelectOrdersByUserId(userId);
-            var ordersList = new List<GetOrderDto>();
-
-            foreach (var order in orders)
-            {
-                var orderDto = new GetOrderDto
-                {
-                    Id = order.Id,
-                    UserId = order.UserId,
-                    TotalPrice = order.TotalPrice,
-                    Status = order.Status
-                };
-
-                ordersList.Add(orderDto);
-            }
-
-            return ServiceResult<List<GetOrderDto>>.Success(ordersList);
+            return ServiceResult<List<GetOrderDto>>
+                .Success(orders.Select(ToDto).ToList());
         }
         #endregion
 
@@ -247,23 +320,20 @@ namespace ShopProject.Application.Services
             }
 
             var orders = await _orderRepository.SelectOrdersByStatus(status);
-            var ordersList = new List<GetOrderDto>();
-
-            foreach (var order in orders)
-            {
-                var orderDto = new GetOrderDto
-                {
-                    Id = order.Id,
-                    UserId = order.UserId,
-                    TotalPrice = order.TotalPrice,
-                    Status = order.Status
-                };
-
-                ordersList.Add(orderDto);
-            }
-
-            return ServiceResult<List<GetOrderDto>>.Success(ordersList);
+            return ServiceResult<List<GetOrderDto>>
+                .Success(orders.Select(ToDto).ToList());
         }
         #endregion
+
+        private static GetOrderDto ToDto(Order order)
+        {
+            return new GetOrderDto
+            {
+                Id = order.Id,
+                UserId = order.UserId,
+                TotalPrice = order.TotalPrice,
+                Status = order.Status
+            };
+        }
     }
 }

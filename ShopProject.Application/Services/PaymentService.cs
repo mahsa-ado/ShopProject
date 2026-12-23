@@ -1,29 +1,33 @@
 ﻿using ShopProject.Application.Common; // یا namespace مربوط به ServiceResult
 using ShopProject.Application.Contracts;
-using ShopProject.Application.Dtos.OrderDtos;
 using ShopProject.Application.Dtos.PaymentDtos;
 using ShopProject.Application.Security;
 using ShopProject.Domain.Entities.Orders;
 using ShopProject.Domain.Entities.Payments;
-using ShopProject.Domain.Entities.Users;
 using ShopProject.Domain.Enums;
 using ShopProject.Domain.Repositories;
 using ShopProject.Domain.Services.Contracts;
 
 namespace ShopProject.Application.Services
 {
-    public class PaymentService:IPaymentService
+    public class PaymentService : IPaymentService
     {
         private readonly IPaymentRepository _paymentRepository;
         private readonly IOrderRepository _orderRepository;
         private readonly ICurrentUserService _currentUserService;
+        private readonly ITransactionalExecutor _transactionalExecutor;
 
         #region [- Ctor() -]
-        public PaymentService(IPaymentRepository paymentRepository, ICurrentUserService currentUserService ,IOrderRepository orderRepository )
+        public PaymentService(
+            IPaymentRepository paymentRepository,
+            ICurrentUserService currentUserService,
+            IOrderRepository orderRepository,
+            ITransactionalExecutor transactionalExecutor)
         {
             _paymentRepository = paymentRepository;
             _currentUserService = currentUserService;
             _orderRepository = orderRepository;
+            _transactionalExecutor = transactionalExecutor;
         }
 
         #endregion
@@ -38,70 +42,68 @@ namespace ShopProject.Application.Services
                     "Payment data was not provided.");
             }
 
-            if (postPaymentDto.OrderId <= 0 ||postPaymentDto.Amount <= 0)
+            if (postPaymentDto.OrderId <= 0)
             {
                 return ServiceResult<GetPaymentDto>.BadRequest(
-                    "Order ID or amount is invalid.");
+                    "Order ID is invalid.");
             }
-            var order = await _orderRepository.SelectOrderById(postPaymentDto.OrderId);
+            return await _transactionalExecutor.ExecuteSerializableAsync(
+                async () =>
+                {
+                    var order = await _orderRepository
+                        .SelectOrderById(postPaymentDto.OrderId);
 
-            if (order is null)
-            {
-                return ServiceResult<GetPaymentDto>.NotFound(
-                    "Order was not found.");
-            }
+                    if (order is null)
+                    {
+                        return ServiceResult<GetPaymentDto>.NotFound("Order was not found.");
+                    }
 
-            if (!_currentUserService.CanAccess(order.UserId))
-            {
-                return ServiceResult<GetPaymentDto>.Forbidden(
-                    "You are not allowed to access this order.");
-            }
-            //check status
+                    if (!_currentUserService.CanAccess(order.UserId))
+                    {
+                        return ServiceResult<GetPaymentDto>
+                            .Forbidden("You are not allowed to access this order.");
+                    }
 
-            if (order.Status==OrderStatus.Cancelled)
-            {
-                return ServiceResult<GetPaymentDto>.BadRequest("A cancelled order cannot be paid.");       
-            }
-            var existingPayments= await _paymentRepository.SelectPaymentsByOrderId(order.Id);
-            if (existingPayments.Any(payment => payment.Status == PaymentStatus.Paid))
-            {
-                return ServiceResult<GetPaymentDto>.BadRequest("This order has already been paid");
-            }
-            if (existingPayments.Any(payment => payment.Status == PaymentStatus.Pending))
-            {
-                return ServiceResult<GetPaymentDto>
-                    .BadRequest("A payment for this order is already pending.");
-            }
+                    if (order.Status != OrderStatus.Pending)
+                    {
+                        return ServiceResult<GetPaymentDto>
+                            .BadRequest("Only a pending order can be paid.");
+                    }
 
+                    var payments = await _paymentRepository.SelectPaymentsByOrderId(order.Id);
+                    if (payments.Any(payment => payment.Status == PaymentStatus.Paid))
+                    {
+                        return ServiceResult<GetPaymentDto>
+                            .BadRequest("This order has already been paid.");
+                    }
 
-            //  Mapping DTO + Order to Payment
-            var payment = new Payment
-            {
-                OrderId = order.Id,
-                Amount = order.TotalPrice,
-                Status = PaymentStatus.Pending,
-                PaymentDate = DateTime.UtcNow
-            };
+                    if (payments.Any(payment => payment.Status == PaymentStatus.Pending))
+                    {
+                        return ServiceResult<GetPaymentDto>
+                            .BadRequest("A payment for this order is already pending.");
+                    }
 
-            await _paymentRepository.InsertPayment(payment);
+                    var payment = new Payment
+                    {
+                        OrderId = order.Id,
+                        UserId = order.UserId,
+                        Amount = order.TotalPrice,
+                        Status = PaymentStatus.Pending,
+                        PaymentDate = DateTime.UtcNow
+                    };
 
-            var paymentDto = new GetPaymentDto
-            {
-                Id = payment.Id,
-                OrderId = payment.OrderId,
-                Amount = payment.Amount,
-                Status = payment.Status,
-                PaymentDate = payment.PaymentDate
-            };
+                    await _paymentRepository.InsertPayment(payment);
 
-            return ServiceResult<GetPaymentDto>.Success(paymentDto);
+                    return ServiceResult<GetPaymentDto>.Created(ToDto(payment));
+                },
+                result => result.IsSuccess);
         }
 
 
         #endregion
         // در پروژه واقعی توسط درگاه پرداخت مشخص میشود
         #region [- PutPaymentStatus() -]
-        public async Task<ServiceResult<GetPaymentDto>> PutPaymentStatus(int id,PutPaymentDto putPaymentDto)
+        public async Task<ServiceResult<GetPaymentDto>> PutPaymentStatus(int id, PutPaymentDto putPaymentDto)
         {
             if (putPaymentDto is null)
             {
@@ -114,26 +116,50 @@ namespace ShopProject.Application.Services
                     "Only administrators can change payment status.");
             }
 
-            var payment = await _paymentRepository.SelectPaymentById(id);
-            if (payment is null)
+            if (id <= 0 || putPaymentDto.Status is not (PaymentStatus.Paid or PaymentStatus.Failed))
             {
-                return ServiceResult<GetPaymentDto>.NotFound("Payment was not found.");
+                return ServiceResult<GetPaymentDto>.BadRequest("Payment ID or status is invalid.");
             }
 
-            payment.Status = putPaymentDto.Status;
-
-            await _paymentRepository.UpdatePaymentStatus(payment);
-
-            var paymentDto = new GetPaymentDto
+            return await _transactionalExecutor.ExecuteSerializableAsync(async () =>
             {
-                Id = payment.Id,
-                OrderId = payment.OrderId,
-                Amount = payment.Amount,
-                Status = payment.Status,
-                PaymentDate = payment.PaymentDate
-            };
+                var payment = await _paymentRepository.SelectPaymentById(id);
+                if (payment is null)
+                {
+                    return ServiceResult<GetPaymentDto>.NotFound("Payment was not found.");
+                }
 
-            return ServiceResult<GetPaymentDto>.Success(paymentDto);
+                if (payment.Status != PaymentStatus.Pending)
+                {
+                    return ServiceResult<GetPaymentDto>
+                        .BadRequest("Only a pending payment can receive a final status.");
+                }
+
+                var order = await _orderRepository.SelectOrderById(payment.OrderId);
+                if (order is null)
+                {
+                    return ServiceResult<GetPaymentDto>.NotFound("Order was not found.");
+                }
+
+                if (putPaymentDto.Status == PaymentStatus.Paid)
+                {
+                    if (order.Status != OrderStatus.Pending)
+                    {
+                        return ServiceResult<GetPaymentDto>
+                            .BadRequest("Only a pending order can be marked as paid.");
+                    }
+
+                    order.Status = OrderStatus.Processing;
+                    await _orderRepository.Update(order);
+                }
+
+                payment.Status = putPaymentDto.Status;
+                await _paymentRepository.UpdatePaymentStatus(payment);
+
+                return ServiceResult<GetPaymentDto>.Success(ToDto(payment));
+            },
+                result => result.IsSuccess);
+
         }
 
         #endregion
@@ -167,16 +193,7 @@ namespace ShopProject.Application.Services
                 return ServiceResult<GetPaymentDto>.Forbidden(
                     "Only admin or owner can access this payment.");
             }
-            var paymentDto = new GetPaymentDto
-            {
-                Id = payment.Id,
-                OrderId = payment.OrderId,
-                Amount = payment.Amount,
-                Status = payment.Status,
-                PaymentDate = payment.PaymentDate
-            };
-
-            return ServiceResult<GetPaymentDto>.Success(paymentDto);
+            return ServiceResult<GetPaymentDto>.Success(ToDto(payment));
         }
 
         #endregion
@@ -188,27 +205,14 @@ namespace ShopProject.Application.Services
             {
                 return ServiceResult<List<GetPaymentDto>>.BadRequest("User ID is invalid.");
             }
-            var paymentList= new List<GetPaymentDto>();
             var payments = await _paymentRepository.SelectPaymentByUserId(userId);
 
             if (!_currentUserService.CanAccess(userId))
             {
                 return ServiceResult<List<GetPaymentDto>>.Forbidden("Only admin or owner can access this payment.");
             }
-            foreach (var payment in payments)
-            {
-                var paymentDtos =new GetPaymentDto
-                {
-                    Id = payment.Id,
-                    OrderId = payment.OrderId,
-                    Amount = payment.Amount,
-                    Status = payment.Status,
-                    PaymentDate = payment.PaymentDate
-                };
-                paymentList.Add(paymentDtos);
-            }
-
-            return ServiceResult<List<GetPaymentDto>>.Success(paymentList);
+            return ServiceResult<List<GetPaymentDto>>
+                .Success(payments.Select(ToDto).ToList());
         }
 
         #endregion
@@ -217,30 +221,28 @@ namespace ShopProject.Application.Services
 
         public async Task<ServiceResult<List<GetPaymentDto>>> GetAllPayments()
         {
-            var paymentList= new List<GetPaymentDto>();
-            var payments = await _paymentRepository.SelectAllPayments();
             if (!_currentUserService.IsAdmin)
             {
                 return ServiceResult<List<GetPaymentDto>>.Forbidden("Only admin  can access all payments.");
             }
 
-            foreach ( var payment in payments )
-            {
-                var paymentDtos = new GetPaymentDto
-                {
-                    Id = payment.Id,
-                    OrderId = payment.OrderId,
-                    Amount = payment.Amount,
-                    Status = payment.Status,
-                    PaymentDate = payment.PaymentDate
-                };
-                paymentList.Add(paymentDtos);
-
-            }
-           
-            return ServiceResult<List<GetPaymentDto>>.Success(paymentList);
+            var payments = await _paymentRepository.SelectAllPayments();
+            return ServiceResult<List<GetPaymentDto>>
+                .Success(payments.Select(ToDto).ToList());
         }
 
         #endregion
+
+        private static GetPaymentDto ToDto(Payment payment)
+        {
+            return new GetPaymentDto
+            {
+                Id = payment.Id,
+                OrderId = payment.OrderId,
+                Amount = payment.Amount,
+                Status = payment.Status,
+                PaymentDate = payment.PaymentDate
+            };
+        }
     }
 }

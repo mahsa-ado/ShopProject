@@ -20,8 +20,7 @@ namespace ShopProject.Domain.Repositories
         Task<ShoppingCart?> SelectShoppingCartById(int id);
         #endregion
 
-        #region [- SelectShoppingCartByOrderId() -]
-        Task<ShoppingCart?> SelectShoppingCartByOrderId(int orderId);
-        #endregion
+        Task<ShoppingCart?> SelectShoppingCartByUserId(int userId);
+
     }
 }

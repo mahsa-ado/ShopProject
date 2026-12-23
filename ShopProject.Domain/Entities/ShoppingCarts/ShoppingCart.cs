@@ -1,4 +1,3 @@
-using ShopProject.Domain.Entities.Orders;
 using ShopProject.Domain.Entities.Users;
 
 namespace ShopProject.Domain.Entities.ShoppingCarts
@@ -7,7 +6,7 @@ namespace ShopProject.Domain.Entities.ShoppingCarts
     {
         public int Id { get; set; }
         public int UserId {  get; set; }
-        public  User User { get; set; } = null!;
-        ICollection<CartItem> Items = new List<CartItem>();
+        public User User { get; set; } = null!;
+        public ICollection<CartItem> Items { get; set; } = new List<CartItem>();
     }
 }
