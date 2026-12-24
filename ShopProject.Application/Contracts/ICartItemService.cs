@@ -17,16 +17,5 @@ namespace ShopProject.Application.Contracts
         Task<ServiceResult<GetCartItemDto>> DeleteCartItem(DeleteCartItemDto deleteCartItemDto);
         #endregion
 
-        #region [- IncreaseQuantity() -]
-        Task<ServiceResult<GetCartItemDto>> IncreaseQuantity(int cartItemId, int amount);
-        #endregion
-
-        #region [- DecreaseQuantity() -]
-        Task<ServiceResult<GetCartItemDto>> DecreaseQuantity(int cartItemId, int amount);
-        #endregion
-
-        #region [- SetQuantity() -]
-        Task<ServiceResult<GetCartItemDto>> SetQuantity(int cartItemId, int quantity);
-        #endregion
     }
 }

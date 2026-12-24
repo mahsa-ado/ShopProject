@@ -64,10 +64,10 @@ namespace ShopProject.Application.Services
             {
                 return ServiceResult<GetOrderDto>.Forbidden("Only administrators can update an order.");
             }
-            // قیمت را checkout از دیتابیس محاسبه می‌کند و Processing را پرداخت موفق تنظیم می‌کند.
-            // مدیر فقط مرحله‌ی ارسال و تحویل را ثبت می‌کند.
+            
+            //change status
             var isAllowedTransition =
-                (order.Status == OrderStatus.Processing && putOrderDto.Status == OrderStatus.Shipped) ||
+                (order.Status == OrderStatus.Processing &&(putOrderDto.Status == OrderStatus.Shipped ||putOrderDto.Status == OrderStatus.Cancelled)) ||
                 (order.Status == OrderStatus.Shipped && putOrderDto.Status == OrderStatus.Delivered);
 
             if (!isAllowedTransition)
@@ -80,7 +80,7 @@ namespace ShopProject.Application.Services
          
             await _orderRepository.Update(order);
 
-            // تبدیل Entity به DTO خروجی
+            //  Entity to DTO 
             return ServiceResult<GetOrderDto>.Success(ToDto(order));
         }
         #endregion
@@ -103,12 +103,21 @@ namespace ShopProject.Application.Services
             {
                 return ServiceResult<GetOrderDto>.Unauthorized("You must be logged in to check out.");
             }
+            async Task<ServiceResult<GetOrderDto>> RunCheckout()
+            {
+                return await CheckoutCart(postOrderDto.CartId, userId.Value);
+            }
 
-            return await _transactionalExecutor.ExecuteSerializableAsync(
-                () => CheckoutCart(postOrderDto.CartId, userId.Value),
-                result => result.IsSuccess);
+            bool ShouldCommit(ServiceResult<GetOrderDto> result)
+            {
+                return result.IsSuccess;
+            }
+
+            return await _transactionalExecutor.ExecuteSerializableAsync(RunCheckout,ShouldCommit);
+
         }
 
+        #region [- CheckoutCart() -]
         private async Task<ServiceResult<GetOrderDto>> CheckoutCart(int cartId, int userId)
         {
             var cart = await _shoppingCartRepository.SelectShoppingCartById(cartId);
@@ -185,6 +194,7 @@ namespace ShopProject.Application.Services
 
             return ServiceResult<GetOrderDto>.Created(ToDto(order));
         }
+        #endregion 
         #endregion
 
         #region [- Delete() -]
@@ -263,7 +273,7 @@ namespace ShopProject.Application.Services
 
             if (!_currentUserService.CanAccess(order.UserId))
             {
-                return ServiceResult<GetOrderDto>.Forbidden("You are not allowed to access this order.");
+                return ServiceResult<GetOrderDto?>.Forbidden("You are not allowed to access this order.");
             }
 
             return ServiceResult<GetOrderDto?>.Success(ToDto(order));
@@ -325,6 +335,7 @@ namespace ShopProject.Application.Services
         }
         #endregion
 
+        #region [- ToDto() -]
         private static GetOrderDto ToDto(Order order)
         {
             return new GetOrderDto
@@ -334,6 +345,7 @@ namespace ShopProject.Application.Services
                 TotalPrice = order.TotalPrice,
                 Status = order.Status
             };
-        }
+        } 
+        #endregion
     }
 }

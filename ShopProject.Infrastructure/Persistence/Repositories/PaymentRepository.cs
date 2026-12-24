@@ -100,7 +100,8 @@ namespace ShopProject.Infrastructure.Repositories
         {
             try
             {
-                return await _projectDbContext.Payments.AsNoTracking()
+                return await _projectDbContext.Payments
+                   .AsNoTracking()
                    .Include(p => p.OrderId == orderId)
                    .ToListAsync();
             }

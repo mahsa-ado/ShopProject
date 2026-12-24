@@ -77,12 +77,14 @@ namespace ShopProject.Infrastructure.Persistence.Repositories
         }
         #endregion
 
+        #region [- SelectCartItemsByCartId() -]
         public async Task<List<CartItem>> SelectCartItemsByCartId(int cartId)
         {
             return await _projectDbContext.CartItems
                 .AsNoTracking()
                 .Where(cartItem => cartItem.CartId == cartId)
                 .ToListAsync();
-        }
+        } 
+        #endregion
     }
 }
