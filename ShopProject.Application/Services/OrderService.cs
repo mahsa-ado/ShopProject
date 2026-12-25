@@ -67,7 +67,7 @@ namespace ShopProject.Application.Services
             
             //change status
             var isAllowedTransition =
-                (order.Status == OrderStatus.Processing &&(putOrderDto.Status == OrderStatus.Shipped ||putOrderDto.Status == OrderStatus.Cancelled)) ||
+                (order.Status == OrderStatus.Processing && putOrderDto.Status == OrderStatus.Shipped) ||
                 (order.Status == OrderStatus.Shipped && putOrderDto.Status == OrderStatus.Delivered);
 
             if (!isAllowedTransition)

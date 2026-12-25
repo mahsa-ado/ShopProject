@@ -21,6 +21,9 @@ namespace ShopProject.Infrastructure.Configurations
                 .WithMany()
                 .HasForeignKey(item => item.ProductId)
                 .OnDelete(DeleteBehavior.Restrict);
+            builder.HasIndex(item => new { item.CartId, item.ProductId })
+                .IsUnique();
+
         }
     }
 }

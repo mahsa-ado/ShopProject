@@ -259,6 +259,96 @@ namespace ShopProject.Application.Services
 
         #endregion
 
+        #region [- GetCartItemsById() -]
+
+        public async Task<ServiceResult<GetCartItemDto>> GetCartItemsById(int id)
+        {
+            if (id <= 0)
+            {
+                return ServiceResult<GetCartItemDto>
+                    .BadRequest("Cart item ID is invalid.");
+            }
+
+            var cartItem = await _cartItemRepository
+                .SelectCartItemById(id);
+
+            if (cartItem is null)
+            {
+                return ServiceResult<GetCartItemDto>
+                    .NotFound("Cart item was not found.");
+            }
+
+            var shoppingCart = await _shoppingCartRepository
+                .SelectShoppingCartById(cartItem.CartId);
+
+            if (shoppingCart is null)
+            {
+                return ServiceResult<GetCartItemDto>
+                    .NotFound("Shopping cart was not found.");
+            }
+
+            if (_currentUserService.UserId is null)
+            {
+                return ServiceResult<GetCartItemDto>
+                    .Unauthorized("You must be logged in to access this cart item.");
+            }
+
+            if (_currentUserService.UserId != shoppingCart.UserId)
+            {
+                return ServiceResult<GetCartItemDto>
+                    .Forbidden("Only the cart owner can access this cart item.");
+            }
+
+            return ServiceResult<GetCartItemDto>
+                .Success(ToDto(cartItem));
+        }
+
+        #endregion
+
+        #region [- GetCartItemsByCartId() -]
+
+        public async Task<ServiceResult<List<GetCartItemDto>>> GetCartItemsByCartId(int cartId)
+        {
+            if (cartId <= 0)
+            {
+                return ServiceResult<List<GetCartItemDto>>
+                    .BadRequest("Shopping cart ID is invalid.");
+            }
+
+            var shoppingCart = await _shoppingCartRepository
+                .SelectShoppingCartById(cartId);
+
+            if (shoppingCart is null)
+            {
+                return ServiceResult<List<GetCartItemDto>>
+                    .NotFound("Shopping cart was not found.");
+            }
+
+            if (_currentUserService.UserId is null)
+            {
+                return ServiceResult<List<GetCartItemDto>>
+                    .Unauthorized("You must be logged in to access this cart.");
+            }
+
+            if (_currentUserService.UserId != shoppingCart.UserId)
+            {
+                return ServiceResult<List<GetCartItemDto>>
+                    .Forbidden("Only the cart owner can access this cart.");
+            }
+
+            var cartItems = await _cartItemRepository
+                .SelectCartItemsByCartId(cartId);
+
+            var cartItemDtos = cartItems
+                .Select(ToDto)
+                .ToList();
+
+            return ServiceResult<List<GetCartItemDto>>
+                .Success(cartItemDtos);
+        }
+
+        #endregion
+
         #region [- ToDto() -]
 
         private static GetCartItemDto ToDto(CartItem cartItem)

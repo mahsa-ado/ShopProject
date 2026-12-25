@@ -65,7 +65,6 @@ namespace ShopProject.Infrastructure.Repositories
             {
                 return await _projectDbContext.Payments
                     .AsNoTracking()
-                    .Include(p => p.Order)
                     .FirstOrDefaultAsync(p => p.Id == id);
             }
             catch (Exception)
@@ -102,7 +101,7 @@ namespace ShopProject.Infrastructure.Repositories
             {
                 return await _projectDbContext.Payments
                    .AsNoTracking()
-                   .Include(p => p.OrderId == orderId)
+                   .Where(p => p.OrderId == orderId)
                    .ToListAsync();
             }
             catch

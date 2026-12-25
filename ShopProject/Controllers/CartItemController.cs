@@ -52,31 +52,23 @@ namespace ShopProject.Api.Controllers
         }
         #endregion
 
-        #region [- IncreaseQuantityOfCartItem() -]
-        [HttpPatch("{cartItemId:int}/increase", Name = "IncreaseCartItemQuantity")]
-        public async Task<IActionResult> IncreaseQuantityOfCartItem(int cartItemId,[FromBody] int amount)
+        #region [- GetByIdCartItem() -]
+        [HttpGet("{id:int}", Name = "GetByIdCartItem")]
+        public async Task<IActionResult> GetByIdCartItem([FromRoute] int id)
         {
-            var result = await _cartItemService.IncreaseQuantity(cartItemId, amount);
+            var result = await _cartItemService.GetCartItemsById(id);
             return result.ToActionResult();
         }
         #endregion
 
-        #region [- DecreaseQuantityOfCartItem() -]
-        [HttpPatch("{cartItemId:int}/decrease", Name = "DecreaseQuantityOfCartItem")]
-        public async Task<IActionResult> DecreaseQuantityOfCartItem(int cartItemId,[FromBody] int amount)
+        #region [- GetByCartIdCartItem() -]
+        [HttpGet("cart/{cartId:int}", Name = "GetByCartIdCartItem")]
+        public async Task<IActionResult> GetByCartIdCartItem([FromRoute] int cartId)
         {
-            var result = await _cartItemService.DecreaseQuantity(cartItemId, amount);
+            var result = await _cartItemService.GetCartItemsByCartId(cartId);
             return result.ToActionResult();
         }
         #endregion
 
-        #region [- SetQuantityOfCartItem() -]
-        [HttpPut("{cartItemId:int}/quantity", Name = "SetQuantityOfCartItem")]
-        public async Task<IActionResult> SetQuantityOfCartItem([FromRoute]int cartItemId,[FromBody] int quantity)
-        {
-            var result = await _cartItemService.SetQuantity(cartItemId, quantity);
-            return result.ToActionResult();
-        }
-        #endregion
     }
 }
