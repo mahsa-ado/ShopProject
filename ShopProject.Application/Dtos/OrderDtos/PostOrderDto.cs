@@ -1,8 +1,10 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace ShopProject.Application.Dtos.OrderDtos
 {
     public class PostOrderDto
     {
-        // شناسه‌ی سبدی که کاربر می‌خواهد تسویه کند.
+        [Range(1, int.MaxValue)]
         public int CartId { get; set; }
     }
 }

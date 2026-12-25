@@ -20,34 +20,6 @@ namespace ShopProject.Api.Controllers
         }
         #endregion
 
-        #region [- Post() -]
-        [HttpPost(Name = "PostOrderItem")]
-        public async Task<IActionResult> Post([FromBody] PostOrderItemDto postOrderItemDto)
-        {
-            var result = await _orderItemService.Post(postOrderItemDto);
-            return result.ToActionResult();
-        }
-        #endregion
-
-        #region [- Put() -]
-        [HttpPut("{id:int}", Name = "PutOrderItem")]
-        public async Task<IActionResult> Put([FromRoute] int id, [FromBody] PutOrderItemDto putOrderItemDto)
-        {
-            var result = await _orderItemService.Put(id, putOrderItemDto);
-            return result.ToActionResult();
-        }
-        #endregion
-
-        #region [- Delete() -]
-        [HttpDelete("{id:int}", Name = "DeleteOrderItem")]
-        public async Task<IActionResult> Delete([FromRoute] DeleteOrderItemDto deleteOrderItemDto)
-        {
-
-            var result = await _orderItemService.Delete(deleteOrderItemDto);
-            return result.ToActionResult();
-        }
-        #endregion
-
         #region [- GetOrderItemById() -]
         [HttpGet("{id:int}", Name = "GetOrderItemById")]
         public async Task<IActionResult> GetOrderItemById([FromRoute] int id)

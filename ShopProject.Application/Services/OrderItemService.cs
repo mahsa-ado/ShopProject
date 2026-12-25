@@ -22,24 +22,6 @@ namespace ShopProject.Application.Services
             _currentUserService = currentUserService;
         }
 
-        public Task<ServiceResult<GetOrderItemDto>> Post(PostOrderItemDto postOrderItemDto)
-        {
-            return Task.FromResult(ServiceResult<GetOrderItemDto>.Forbidden(
-                "Order items are created from the shopping cart during checkout."));
-        }
-
-        public Task<ServiceResult<GetOrderItemDto>> Put(int id, PutOrderItemDto putOrderItemDto)
-        {
-            return Task.FromResult(ServiceResult<GetOrderItemDto>.Forbidden(
-                "Order items cannot be edited after checkout."));
-        }
-
-        public Task<ServiceResult<GetOrderItemDto>> Delete(DeleteOrderItemDto deleteOrderItemDto)
-        {
-            return Task.FromResult(ServiceResult<GetOrderItemDto>.Forbidden(
-                "Order items cannot be deleted after checkout; cancel the pending order instead."));
-        }
-
         public async Task<ServiceResult<GetOrderItemDto?>> GetOrderItemById(int id)
         {
             if (id <= 0)
