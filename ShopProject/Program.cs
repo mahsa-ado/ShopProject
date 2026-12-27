@@ -11,6 +11,7 @@ using ShopProject.Domain.Repositories;
 using ShopProject.Domain.Services.Contracts;
 using ShopProject.Infrastructure.Persistence;
 using ShopProject.Infrastructure.Persistence.Repositories;
+using ShopProject.Infrastructure.Persistence.Seeds;
 using ShopProject.Infrastructure.Repositories;
 using ShopProject.Infrastructure.Security;
 using System.Text;
@@ -86,6 +87,8 @@ builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 
 
 var app = builder.Build();
+// Seed data
+await DataSeeder.SeedAsync(app.Services);
 
 if (app.Environment.IsDevelopment())
 {

@@ -79,7 +79,8 @@ namespace ShopProject.Application.Services
             var user = new User
             {
                 Name = name,
-                Email = email
+                Email = email,
+                Role = Role.Customer
             };
 
             user.Password = _passwordHasher.HashPassword(user, postUserDto.Password);
@@ -101,7 +102,7 @@ namespace ShopProject.Application.Services
         #region [- PutUser() -]
         public async Task<ServiceResult<GetUserDto>> PutUser(int id,PutUserDto putUserDto)
         {
-            if (putUserDto is null||id<=0)
+            if (id<=0||putUserDto is null)
             {
                 return ServiceResult<GetUserDto>
                     .BadRequest("User data was not provided.");

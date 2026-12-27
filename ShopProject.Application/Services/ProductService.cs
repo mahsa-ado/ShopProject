@@ -11,13 +11,16 @@ namespace ShopProject.Application.Services
     public class ProductService:IProductService
     {
         private readonly IProductRepository _productRepository;
+        private readonly IProductCategoryRepository _productCategoryRepository;
         private readonly ICurrentUserService _currentUserService;
         #region [- Ctor -]
-        public ProductService(IProductRepository productRepository, ICurrentUserService currentUserService)
+        public ProductService(IProductRepository productRepository,
+            ICurrentUserService currentUserService,
+            IProductCategoryRepository productCategoryRepository    )
         {
             _productRepository = productRepository;
             _currentUserService = currentUserService;
-
+            _productCategoryRepository = productCategoryRepository;
         }
         #endregion
 
@@ -44,14 +47,22 @@ namespace ShopProject.Application.Services
             {
                 return ServiceResult<GetProductDto>.NotFound("Product was not found.");
             }
-            //PutProductDto --> Product برای ذخیره در دیتابیس
+            //PutProductDto --> Product
             product.Name= putProductDto.Name;
             product.Price = putProductDto.Price;
             product.Stock = putProductDto.Stock;
             product.CategoryId = putProductDto.CategoryId;
+            // check exist category id
+            var category =await _productCategoryRepository.SelectProductCategoryById(putProductDto.CategoryId);
+
+            if (category is null)
+            {
+                return ServiceResult<GetProductDto>
+                    .BadRequest("Category does not exist.");
+            }
 
             await _productRepository.Update(product);
-            //Product --> GetProductDto برای پاسخ به کاربر
+            //Product --> GetProductDto 
             var productDto = new GetProductDto
             {
 
@@ -115,6 +126,14 @@ namespace ShopProject.Application.Services
                 Stock = postProductDto.Stock,
                 CategoryId = postProductDto.CategoryId
             };
+            // check exist category id
+            var category =await _productCategoryRepository.SelectProductCategoryById(postProductDto.CategoryId);
+
+            if (category is null)
+            {
+                return ServiceResult<GetProductDto>
+                    .BadRequest("Category does not exist.");
+            }
 
             await _productRepository.Insert(product);
 
