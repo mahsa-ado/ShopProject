@@ -12,14 +12,15 @@ namespace ShopProject.Infrastructure.Configurations
 
             builder.Property(item => item.UnitPrice).HasPrecision(18, 2);
             builder.Property(item => item.Quantity).IsRequired();
+            builder.HasIndex(item => new {item.OrderId,item.ProductId}).IsUnique();
 
             builder.HasOne(item => item.Order)
-                .WithMany()
+                .WithMany(o => o.OrderItems)
                 .HasForeignKey(item => item.OrderId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasOne(item => item.Product)
-                .WithMany()
+                .WithMany(p => p.OrderItems)
                 .HasForeignKey(item => item.ProductId)
                 .OnDelete(DeleteBehavior.Restrict);
         }
