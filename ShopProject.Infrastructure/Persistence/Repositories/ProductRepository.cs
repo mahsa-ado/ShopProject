@@ -15,6 +15,21 @@ namespace ShopProject.Infrastructure.Persistence.Repositories
         } 
         #endregion
 
+        #region [- Insert() -]
+        public async Task Insert(Product product)
+        {
+            try
+            {
+                _projectDbContext.Add(product);
+                await _projectDbContext.SaveChangesAsync();
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+        #endregion
+
         #region [- Update() -]
         public async Task Update(Product product)
         {
@@ -44,21 +59,6 @@ namespace ShopProject.Infrastructure.Persistence.Repositories
             }
         }
 
-        #endregion
-
-        #region [- Insert() -]
-        public async Task Insert(Product product)
-        {
-            try
-            {
-                _projectDbContext.Add(product);
-                await _projectDbContext.SaveChangesAsync();
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-        }
         #endregion
 
         #region [- SelectAllProducts() -]

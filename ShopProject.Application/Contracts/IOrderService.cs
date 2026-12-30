@@ -6,33 +6,32 @@ namespace ShopProject.Application.Contracts
 {
     public interface IOrderService
     {
-        #region [- Put() -]
-        Task<ServiceResult<GetOrderDto>> Put(int id,PutOrderDto putOrderDto);
+        #region [- PutOrder() -]
+        Task<ServiceResult<GetOrderDto>> PutOrder(int id,PutOrderDto putOrderDto);
         #endregion
 
-        #region [- Post() -]
-        // Checkout accepts the cart ID; the service derives the owner, total, and status.
-        Task<ServiceResult<GetOrderDto>> Post(PostOrderDto postOrderDto);
+        #region [- PostOrder() -]
+        Task<ServiceResult<GetOrderDto>> PostOrder(PostOrderDto postOrderDto);
         #endregion
 
-        #region [- Delete() -]
-        Task<ServiceResult<GetOrderDto>> Delete(DeleteOrderDto deleteOrderDto);
+        #region [- DeleteOrder() -]
+        Task<ServiceResult<GetOrderDto>> DeleteOrder(DeleteOrderDto deleteOrderDto);
         #endregion
 
-        #region [- GetOrderById() -]
-        Task<ServiceResult<GetOrderDto?>> GetOrderById(int id);
+        #region [- GetByIdOrder() -]
+        Task<ServiceResult<GetOrderDto?>> GetByIdOrder(int id);
         #endregion
 
         #region [- GetAllOrders() -]
         Task<ServiceResult<List<GetOrderDto>>> GetAllOrders();
         #endregion
 
-        #region [- GetOrdersByUserId() -]
-        Task<ServiceResult<List<GetOrderDto>>> GetOrdersByUserId(int userId);
+        #region [- GetByUserIdOrders() -]
+        Task<ServiceResult<List<GetOrderDto>>> GetByUserIdOrders(int userId);
         #endregion
 
-        #region [- GetOrdersByStatus() -]
-        Task<ServiceResult<List<GetOrderDto>>> GetOrdersByStatus(OrderStatus status);
+        #region [- GetByStatusOrders() -]
+        Task<ServiceResult<List<GetOrderDto>>> GetByStatusOrders(OrderStatus status);
         #endregion
     }
 }

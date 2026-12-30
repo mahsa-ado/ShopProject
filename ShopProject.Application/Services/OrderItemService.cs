@@ -12,6 +12,7 @@ namespace ShopProject.Application.Services
         private readonly IOrderRepository _orderRepository;
         private readonly ICurrentUserService _currentUserService;
 
+        #region [- Ctor() -]
         public OrderItemService(
             IOrderItemRepository orderItemRepository,
             IOrderRepository orderRepository,
@@ -21,8 +22,10 @@ namespace ShopProject.Application.Services
             _orderRepository = orderRepository;
             _currentUserService = currentUserService;
         }
+        #endregion
 
-        public async Task<ServiceResult<GetOrderItemDto?>> GetOrderItemById(int id)
+        #region [- GetByIdOrderItem() -]
+        public async Task<ServiceResult<GetOrderItemDto?>> GetByIdOrderItem(int id)
         {
             if (id <= 0)
             {
@@ -50,6 +53,9 @@ namespace ShopProject.Application.Services
             return ServiceResult<GetOrderItemDto?>.Success(ToDto(orderItem));
         }
 
+        #endregion
+
+        #region [- GetAllOrderItems() -]
         public async Task<ServiceResult<List<GetOrderItemDto>>> GetAllOrderItems()
         {
             if (!_currentUserService.IsAdmin)
@@ -62,7 +68,10 @@ namespace ShopProject.Application.Services
             return ServiceResult<List<GetOrderItemDto>>.Success(orderItems.Select(ToDto).ToList());
         }
 
-        public async Task<ServiceResult<List<GetOrderItemDto>>> GetOrderItemsByOrderId(int orderId)
+        #endregion
+
+        #region [- GetByOrderIdOrderItems() -]
+        public async Task<ServiceResult<List<GetOrderItemDto>>> GetByOrderIdOrderItems(int orderId)
         {
             if (orderId <= 0)
             {
@@ -85,6 +94,9 @@ namespace ShopProject.Application.Services
             return ServiceResult<List<GetOrderItemDto>>.Success(orderItems.Select(ToDto).ToList());
         }
 
+        #endregion
+
+        #region [- ToDto() -]
         private static GetOrderItemDto ToDto(Domain.Entities.Orders.OrderItem orderItem)
         {
             return new GetOrderItemDto
@@ -96,5 +108,8 @@ namespace ShopProject.Application.Services
                 Quantity = orderItem.Quantity
             };
         }
-    }
+
+        #endregion 
+      }
+
 }

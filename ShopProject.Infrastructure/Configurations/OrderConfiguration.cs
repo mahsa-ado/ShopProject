@@ -17,6 +17,11 @@ namespace ShopProject.Infrastructure.Configurations
                 .WithMany()
                 .HasForeignKey(order => order.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasOne(order => order.ShoppingCart)
+                .WithMany()
+                .HasForeignKey(order => order.ShoppingCartId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

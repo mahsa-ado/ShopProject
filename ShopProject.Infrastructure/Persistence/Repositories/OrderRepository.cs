@@ -15,7 +15,7 @@ namespace ShopProject.Infrastructure.Persistence.Repositories
         public OrderRepository(ProjectDbContext projectDbContext)
         {
             _projectDbContext = projectDbContext;
-        } 
+        }
         #endregion
 
         #region [- Insert() -]
@@ -23,7 +23,7 @@ namespace ShopProject.Infrastructure.Persistence.Repositories
         {
             try
             {
-                await _projectDbContext.Orders.AddAsync(order);
+                  _projectDbContext.Orders.Add(order);
                 await _projectDbContext.SaveChangesAsync();
             }
             catch (Exception)

@@ -20,9 +20,9 @@ namespace ShopProject.Infrastructure.Repositories
 
         #endregion
 
-        #region [- InsertPayment() -]
+        #region [- Insert() -]
 
-        public async Task InsertPayment(Payment payment)
+        public async Task Insert(Payment payment)
         {
             try
             {
@@ -38,10 +38,10 @@ namespace ShopProject.Infrastructure.Repositories
         }
 
         #endregion
+        //Update Status
+        #region [- Update() -]
 
-        #region [- UpdatePaymentStatus() -]
-
-        public async Task UpdatePaymentStatus(Payment payment)
+        public async Task Update(Payment payment)
         {
             try
             {

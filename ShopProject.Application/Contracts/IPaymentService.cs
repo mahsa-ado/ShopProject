@@ -13,18 +13,18 @@ namespace ShopProject.Application.Contracts
 
         #endregion
 
-        #region [- PutPaymentStatus() -]
-        Task<ServiceResult<GetPaymentDto>> PutPaymentStatus(int id, PutPaymentDto putPaymentDto);
+        #region [- PutStatusPayment() -]
+        Task<ServiceResult<GetPaymentDto>> PutStatusPayment(int id, PutPaymentDto putPaymentDto);
 
         #endregion
 
-        #region [- GetPaymentById() -]
-        Task<ServiceResult<GetPaymentDto>> GetPaymentById(int id);
+        #region [- GetByIdPayment() -]
+        Task<ServiceResult<GetPaymentDto>> GetByIdPayment(int id);
 
         #endregion
 
-        #region [- GetPaymentsByUserId() -]
-        Task<ServiceResult<List<GetPaymentDto>>> GetPaymentsByUserId(int userId);
+        #region [- GetByUserIdPayments() -]
+        Task<ServiceResult<List<GetPaymentDto>>> GetByUserIdPayments(int userId);
 
         #endregion
 

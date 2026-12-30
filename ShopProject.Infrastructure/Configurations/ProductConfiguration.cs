@@ -5,7 +5,7 @@ using ShopProject.Domain.Entities.Products;
 namespace ShopProject.Infrastructure.Configurations
 {
     public class ProductConfiguration : IEntityTypeConfiguration<Product>
-    {
+    { 
         public void Configure(EntityTypeBuilder<Product> builder)
         {
 
@@ -19,6 +19,7 @@ namespace ShopProject.Infrastructure.Configurations
                 HasPrecision(18, 2);
 
             builder.Property(product => product.Stock).IsRequired();
+            builder.ToTable(table => table.HasCheckConstraint(  "CK_Products_Stock_NonNegative","[Stock] >= 0"));
 
             builder.HasOne<ProductCategory>()
                 .WithMany()

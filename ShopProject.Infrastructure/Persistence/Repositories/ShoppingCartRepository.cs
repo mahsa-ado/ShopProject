@@ -16,8 +16,8 @@ namespace ShopProject.Infrastructure.Persistence.Repositories
         }
         #endregion
 
-        #region [- InsertItemInShoppingCart() -]
-        public async Task InsertItemInShoppingCart(ShoppingCart shoppingCart)
+        #region [- Insert() -]
+        public async Task Insert(ShoppingCart shoppingCart)
         {
             try
             {
@@ -31,8 +31,8 @@ namespace ShopProject.Infrastructure.Persistence.Repositories
         }
         #endregion
 
-        #region [- UpdateShoppingCart() -]
-        public async Task UpdateShoppingCart(ShoppingCart shoppingCart)
+        #region [- Update() -]
+        public async Task Update(ShoppingCart shoppingCart)
         {
             try
             {
@@ -46,8 +46,8 @@ namespace ShopProject.Infrastructure.Persistence.Repositories
         }
         #endregion
 
-        #region [- DeleteItemInShoppingCart() -]
-        public async Task DeleteItemInShoppingCart(ShoppingCart shoppingCart)
+        #region [- Delete() -]
+        public async Task Delete(ShoppingCart shoppingCart)
         {
             try
             {
@@ -77,12 +77,14 @@ namespace ShopProject.Infrastructure.Persistence.Repositories
         }
         #endregion
 
+        #region [- SelectShoppingCartByUserId() -]
         public async Task<ShoppingCart?> SelectShoppingCartByUserId(int userId)
         {
             return await _projectDbContext.ShoppingCarts
                 .AsNoTracking()
                 .FirstOrDefaultAsync(cart => cart.UserId == userId);
-        }
+        } 
+        #endregion
 
     }
 }

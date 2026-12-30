@@ -7,7 +7,6 @@ namespace ShopProject.Application.Dtos.OrderItemDtos
 {
     public class DeleteOrderItemDto
     {
-        [Range(1, int.MaxValue)]
         public int Id { get; set; }
         
     }

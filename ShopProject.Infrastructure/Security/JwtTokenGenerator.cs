@@ -24,6 +24,7 @@ namespace ShopProject.Infrastructure.Security
 
         public string GenerateToken(User user)
         {
+            //jwt settings
             var secretKey = _configuration["Jwt:SecretKey"]
                 ?? throw new InvalidOperationException(
                     "JWT SecretKey is not configured.");
@@ -38,13 +39,14 @@ namespace ShopProject.Infrastructure.Security
                     "JWT Issuer or Audience is missing.");
             }
 
+            //تبدیل به بایت=>تبدیل  به کلید امنیتی
             var key = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(secretKey));
 
             var credentials = new SigningCredentials(
                 key,
                 SecurityAlgorithms.HmacSha256);
-
+            //information
             var claims = new List<Claim>
             {
                 new Claim(
@@ -53,7 +55,7 @@ namespace ShopProject.Infrastructure.Security
 
                 new Claim(
                     ClaimTypes.Name,
-                    user.Name),
+                    user.Name),   
 
                 new Claim(
                     ClaimTypes.Email,
@@ -63,7 +65,7 @@ namespace ShopProject.Infrastructure.Security
                     ClaimTypes.Role,
                     user.Role)
             };
-
+            //Generate Jwt
             var token = new JwtSecurityToken(
                 issuer: issuer,
                 audience: audience,
@@ -72,7 +74,7 @@ namespace ShopProject.Infrastructure.Security
                     ExpiresInMinutes),
                 signingCredentials: credentials
             );
-
+            //convert token to string
             return new JwtSecurityTokenHandler()
                 .WriteToken(token);
         }

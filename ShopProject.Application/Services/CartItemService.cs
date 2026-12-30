@@ -81,7 +81,7 @@ namespace ShopProject.Application.Services
 
             // Get existing cart items.
             var cartItems = await _cartItemRepository
-                .SelectCartItemsByCartId(postCartItemDto.CartId);
+                .SelectByCartIdCartItems(postCartItemDto.CartId);
 
             // Check whether the product already exists.
             var existingCartItem = cartItems
@@ -111,7 +111,7 @@ namespace ShopProject.Application.Services
                 existingCartItem.Quantity = (int)newQuantity;
 
                 await _cartItemRepository
-                    .UpdateCartItem(existingCartItem);
+                    .Update(existingCartItem);
 
                 return ServiceResult<GetCartItemDto>
                     .Success(ToDto(existingCartItem));
@@ -134,7 +134,7 @@ namespace ShopProject.Application.Services
                 Product = null!
             };
 
-            await _cartItemRepository.InsertCartItem(cartItem);
+            await _cartItemRepository.Insert(cartItem);
 
             return ServiceResult<GetCartItemDto>
                 .Created(ToDto(cartItem));
@@ -157,7 +157,7 @@ namespace ShopProject.Application.Services
 
             // پیدا کردن ردیف کالا در سبد
             var cartItem = await _cartItemRepository
-                .SelectCartItemById(id);
+                .SelectByIdCartItem(id);
 
             if (cartItem is null)
             {
@@ -202,7 +202,7 @@ namespace ShopProject.Application.Services
             // تنظیم تعداد جدید
             cartItem.Quantity = putCartItemDto.Quantity;
 
-            await _cartItemRepository.UpdateCartItem(cartItem);
+            await _cartItemRepository.Update(cartItem);
 
             return ServiceResult<GetCartItemDto>
                 .Success(ToDto(cartItem));
@@ -224,7 +224,7 @@ namespace ShopProject.Application.Services
 
             // Find cart item.
             var cartItem = await _cartItemRepository
-                .SelectCartItemById(deleteCartItemDto.Id);
+                .SelectByIdCartItem(deleteCartItemDto.Id);
 
             if (cartItem is null)
             {
@@ -251,7 +251,7 @@ namespace ShopProject.Application.Services
 
             var cartItemDto = ToDto(cartItem);
 
-            await _cartItemRepository.DeleteCartItem(cartItem);
+            await _cartItemRepository.Delete(cartItem);
 
             return ServiceResult<GetCartItemDto>
                 .Success(cartItemDto);
@@ -259,9 +259,9 @@ namespace ShopProject.Application.Services
 
         #endregion
 
-        #region [- GetCartItemsById() -]
+        #region [- GetByIdCartItems() -]
 
-        public async Task<ServiceResult<GetCartItemDto>> GetCartItemsById(int id)
+        public async Task<ServiceResult<GetCartItemDto>> GetByIdCartItems(int id)
         {
             if (id <= 0)
             {
@@ -270,7 +270,7 @@ namespace ShopProject.Application.Services
             }
 
             var cartItem = await _cartItemRepository
-                .SelectCartItemById(id);
+                .SelectByIdCartItem(id);
 
             if (cartItem is null)
             {
@@ -305,9 +305,9 @@ namespace ShopProject.Application.Services
 
         #endregion
 
-        #region [- GetCartItemsByCartId() -]
+        #region [- GetByShoppingCartIdCartItems() -]
 
-        public async Task<ServiceResult<List<GetCartItemDto>>> GetCartItemsByCartId(int cartId)
+        public async Task<ServiceResult<List<GetCartItemDto>>> GetByShoppingCartIdCartItems(int cartId)
         {
             if (cartId <= 0)
             {
@@ -337,7 +337,7 @@ namespace ShopProject.Application.Services
             }
 
             var cartItems = await _cartItemRepository
-                .SelectCartItemsByCartId(cartId);
+                .SelectByCartIdCartItems(cartId);
 
             var cartItemDtos = cartItems
                 .Select(ToDto)

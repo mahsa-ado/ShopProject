@@ -5,24 +5,24 @@ namespace ShopProject.Application.Contracts
 {
     public interface IProductService
     {
-        #region [- Put() -]
-        Task<ServiceResult<GetProductDto>> Put(int id, PutProductDto putProductDto);
+        #region [- PutProduct() -]
+        Task<ServiceResult<GetProductDto>> PutProduct(int id, PutProductDto putProductDto);
         #endregion
 
-        #region [- Delete() -]
-        Task<ServiceResult<GetProductDto>> Delete(DeleteProductDto deleteProductDto);
+        #region [- DeleteProduct() -]
+        Task<ServiceResult<GetProductDto>> DeleteProduct(DeleteProductDto deleteProductDto);
         #endregion
 
-        #region [- Post() -]
-        Task<ServiceResult<GetProductDto>> Post(PostProductDto postProductDto);
+        #region [- PostProduct() -]
+        Task<ServiceResult<GetProductDto>> PostProduct(PostProductDto postProductDto);
         #endregion
 
         #region [- GetAllProducts() -]
         Task <ServiceResult<List<GetProductDto?>>> GetAllProducts();
         #endregion
 
-        #region [- GetProductById() -]
-        Task <ServiceResult <GetProductDto?>> GetProductById(int id);
+        #region [- GetByIdProduct() -]
+        Task <ServiceResult <GetProductDto?>> GetByIdProduct(int id);
         #endregion
 
     }

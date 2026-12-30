@@ -11,7 +11,14 @@ namespace ShopProject.Api.Security
 
         public CurrentUserService(IHttpContextAccessor accessor)
         {
-            _user = accessor.HttpContext?.User;
+            if (accessor.HttpContext != null)
+            {
+                _user = accessor.HttpContext.User;
+            }
+            else
+            {
+                _user = null;
+            }
         }
 
         public bool IsAuthenticated
@@ -39,8 +46,8 @@ namespace ShopProject.Api.Security
 
                 return null;
             }
-        }
 
+        }
         public bool IsAdmin
         {
             get
@@ -70,3 +77,4 @@ namespace ShopProject.Api.Security
         }
     }
 }
+

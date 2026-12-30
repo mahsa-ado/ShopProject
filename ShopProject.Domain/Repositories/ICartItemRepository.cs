@@ -4,22 +4,25 @@ namespace ShopProject.Domain.Repositories
 {
     public interface ICartItemRepository
     {
-        #region [- InsertCartItem() -]
-        Task InsertCartItem(CartItem cartItem);
+        #region [- Insert() -]
+        Task Insert(CartItem cartItem);
         #endregion
 
-        #region [- UpdateCartItem() -]
-        Task UpdateCartItem(CartItem cartItem);
+        #region [- Update() -]
+        Task Update(CartItem cartItem);
         #endregion
 
-        #region [- DeleteCartItem() -]
-        Task DeleteCartItem(CartItem cartItem);
+        #region [- Delete() -]
+        Task Delete(CartItem cartItem);
         #endregion
 
-        #region [- SelectCartItemById() -]
-        Task<CartItem?> SelectCartItemById(int id);
+        #region [- SelectByIdCartItem() -]
+        Task<CartItem?> SelectByIdCartItem(int id);
         #endregion
 
-        Task<List<CartItem>> SelectCartItemsByCartId(int cartId);
+        #region [- SelectByCartIdCartItems() -]
+        Task<List<CartItem>> SelectByCartIdCartItems(int cartId);
+
+        #endregion    }
     }
 }

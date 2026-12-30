@@ -26,7 +26,7 @@ namespace ShopProject.Api.Controllers
         [HttpPut("{id:int}",Name = "PutProductCategory")]
         public async Task<IActionResult> PutProductCategory([FromRoute]int id,[FromBody] PutProductCategoryDto putProductCategoryDto)
         {
-            var result = await _productCategoryService.Put(id,putProductCategoryDto);
+            var result = await _productCategoryService.PutProductCategory(id,putProductCategoryDto);
             return result.ToActionResult();
         }
         #endregion
@@ -36,7 +36,7 @@ namespace ShopProject.Api.Controllers
         [HttpDelete("{id:int}", Name = "DeleteProductCategory")]
         public async Task<IActionResult> DeleteProductCategory([FromRoute] DeleteProductCategoryDto deleteProductCategoryDto)
         {
-            var result = await _productCategoryService.Delete(deleteProductCategoryDto);
+            var result = await _productCategoryService.DeleteProductCategory(deleteProductCategoryDto);
             return result.ToActionResult();
         }
         #endregion
@@ -46,7 +46,7 @@ namespace ShopProject.Api.Controllers
         [HttpPost(Name = "PostProductCategory")]
         public async Task<IActionResult> PostProductCategory([FromBody] PostProductCategoryDto postProductCategoryDto)
         {
-            var result = await _productCategoryService.Post(postProductCategoryDto);
+            var result = await _productCategoryService.PostProductCategory(postProductCategoryDto);
             return result.ToActionResult();
         }
         #endregion
@@ -66,7 +66,7 @@ namespace ShopProject.Api.Controllers
         [HttpGet("{id:int}", Name = "GetByIdProductCategory")]
         public async Task<IActionResult> GetByIdProductCategory([FromRoute]int id)
         {
-            var result = await _productCategoryService.GetProductCategoryById(id);
+            var result = await _productCategoryService.GetByIdProductCategory(id);
             return result.ToActionResult();
         }
         #endregion

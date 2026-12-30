@@ -5,17 +5,17 @@ namespace ShopProject.Application.Contracts
 {
     public interface IShoppingCartService
     {
-       
-        #region [- Post() -]
-        Task<ServiceResult<GetShoppingCartDto>> Post();
+
+        #region [- PostShoppingCart() -]
+        Task<ServiceResult<GetShoppingCartDto>> PostShoppingCart();
         #endregion
 
-        #region [- Delete() -]
-        Task<ServiceResult<GetShoppingCartDto>> Delete(DeleteShoppingCartDto deleteShoppingCartDto);
+        #region [- DeleteShoppingCart() -]
+        Task<ServiceResult<GetShoppingCartDto>> DeleteShoppingCart(DeleteShoppingCartDto deleteShoppingCartDto);
         #endregion
 
-        #region [- GetShoppingCartById() -]
-        Task<ServiceResult<GetShoppingCartDto?>> GetShoppingCartById(int id);
+        #region [- GetByIdShoppingCart() -]
+        Task<ServiceResult<GetShoppingCartDto?>> GetByIdShoppingCart(int id);
         #endregion
 
        

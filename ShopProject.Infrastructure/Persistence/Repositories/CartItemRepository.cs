@@ -16,8 +16,8 @@ namespace ShopProject.Infrastructure.Persistence.Repositories
         }
         #endregion
 
-        #region [- InsertCartItem() -]
-        public async Task InsertCartItem(CartItem cartItem)
+        #region [- Insert() -]
+        public async Task Insert(CartItem cartItem)
         {
             try
             {
@@ -31,8 +31,8 @@ namespace ShopProject.Infrastructure.Persistence.Repositories
         }
         #endregion
 
-        #region [- UpdateCartItem() -]
-        public async Task UpdateCartItem(CartItem cartItem)
+        #region [- Update() -]
+        public async Task Update(CartItem cartItem)
         {
             try
             {
@@ -46,8 +46,8 @@ namespace ShopProject.Infrastructure.Persistence.Repositories
         }
         #endregion
 
-        #region [- DeleteCartItem() -]
-        public async Task DeleteCartItem(CartItem cartItem)
+        #region [- Delete() -]
+        public async Task Delete(CartItem cartItem)
         {
             try
             {
@@ -61,8 +61,8 @@ namespace ShopProject.Infrastructure.Persistence.Repositories
         }
         #endregion
 
-        #region [- SelectCartItemById() -]
-        public async Task<CartItem?> SelectCartItemById(int id)
+        #region [- SelectByIdCartItem() -]
+        public async Task<CartItem?> SelectByIdCartItem(int id)
         {
             try
             {
@@ -77,8 +77,8 @@ namespace ShopProject.Infrastructure.Persistence.Repositories
         }
         #endregion
 
-        #region [- SelectCartItemsByCartId() -]
-        public async Task<List<CartItem>> SelectCartItemsByCartId(int cartId)
+        #region [- SelectByCartIdCartItems() -]
+        public async Task<List<CartItem>> SelectByCartIdCartItems(int cartId)
         {
             return await _projectDbContext.CartItems
                 .AsNoTracking()

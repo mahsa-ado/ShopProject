@@ -20,7 +20,7 @@ namespace ShopProject.Infrastructure.Persistence.Repositories
         {
             try
             {
-                await _projectDbContext.OrderItems.AddAsync(orderItem);
+                 _projectDbContext.OrderItems.Add(orderItem);
                 await _projectDbContext.SaveChangesAsync();
             }
             catch (Exception)

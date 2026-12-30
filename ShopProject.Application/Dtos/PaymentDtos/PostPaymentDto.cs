@@ -9,7 +9,6 @@ namespace ShopProject.Application.Dtos.PaymentDtos
 {
     public class PostPaymentDto
     {
-        [Range(1, int.MaxValue)]
         public int OrderId { get; set; }
     }
 }

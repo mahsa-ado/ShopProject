@@ -30,6 +30,9 @@ namespace ShopProject.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("ShoppingCartId")
+                        .HasColumnType("int");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
@@ -41,6 +44,8 @@ namespace ShopProject.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ShoppingCartId");
 
                     b.HasIndex("UserId");
 
@@ -137,7 +142,10 @@ namespace ShopProject.Infrastructure.Migrations
 
                     b.HasIndex("CategoryId");
 
-                    b.ToTable("Products");
+                    b.ToTable("Products", t =>
+                        {
+                            t.HasCheckConstraint("CK_Products_Stock_NonNegative", "[Stock] >= 0");
+                        });
                 });
 
             modelBuilder.Entity("ShopProject.Domain.Entities.Products.ProductCategory", b =>
@@ -155,7 +163,10 @@ namespace ShopProject.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("ProductCategories");
+                    b.ToTable("ProductCategories", t =>
+                        {
+                            t.HasCheckConstraint("CK_Users_Id_Positive", "[Id] >= 1");
+                        });
                 });
 
             modelBuilder.Entity("ShopProject.Domain.Entities.ShoppingCarts.CartItem", b =>
@@ -177,9 +188,10 @@ namespace ShopProject.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CartId");
-
                     b.HasIndex("ProductId");
+
+                    b.HasIndex("CartId", "ProductId")
+                        .IsUnique();
 
                     b.ToTable("CartItems");
                 });
@@ -239,11 +251,19 @@ namespace ShopProject.Infrastructure.Migrations
 
             modelBuilder.Entity("ShopProject.Domain.Entities.Orders.Order", b =>
                 {
+                    b.HasOne("ShopProject.Domain.Entities.ShoppingCarts.ShoppingCart", "ShoppingCart")
+                        .WithMany()
+                        .HasForeignKey("ShoppingCartId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("ShopProject.Domain.Entities.Users.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("ShoppingCart");
 
                     b.Navigation("User");
                 });

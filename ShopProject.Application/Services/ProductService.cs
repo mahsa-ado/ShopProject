@@ -24,8 +24,8 @@ namespace ShopProject.Application.Services
         }
         #endregion
 
-        #region [- Put() -]
-        public async Task<ServiceResult<GetProductDto>> Put(int id,PutProductDto putProductDto)
+        #region [- PutProduct() -]
+        public async Task<ServiceResult<GetProductDto>> PutProduct(int id,PutProductDto putProductDto)
         {
             if (putProductDto is null)
             {
@@ -78,8 +78,8 @@ namespace ShopProject.Application.Services
         }
         #endregion
 
-        #region [- Delete() -]
-        public async Task<ServiceResult<GetProductDto>> Delete(DeleteProductDto deleteProductDto)
+        #region [- DeleteProduct() -]
+        public async Task<ServiceResult<GetProductDto>> DeleteProduct(DeleteProductDto deleteProductDto)
         {
             if (deleteProductDto.Id <= 0)
             {
@@ -108,8 +108,8 @@ namespace ShopProject.Application.Services
         }
         #endregion
 
-        #region [- Post() -]
-        public async Task<ServiceResult<GetProductDto>> Post(PostProductDto postProductDto)
+        #region [- PostProduct() -]
+        public async Task<ServiceResult<GetProductDto>> PostProduct(PostProductDto postProductDto)
         {
             if (postProductDto is null)
             {
@@ -179,8 +179,8 @@ namespace ShopProject.Application.Services
         }
         #endregion
 
-        #region [- GetProductById() -]
-        public async Task<ServiceResult<GetProductDto?>> GetProductById(int id)
+        #region [- GetByIdProduct() -]
+        public async Task<ServiceResult<GetProductDto?>> GetByIdProduct(int id)
         {
             if (id <= 0)
             {
@@ -205,6 +205,8 @@ namespace ShopProject.Application.Services
 
             return ServiceResult<GetProductDto?>.Success(productDto);
         }
+
+       
         #endregion
 
     }

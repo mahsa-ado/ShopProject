@@ -21,16 +21,16 @@ namespace ShopProject.Application.Contracts
         Task<ServiceResult<List<GetUserDto>>> GetAllUsers();
         #endregion
 
-        #region [- GetUserById() -]
-        Task<ServiceResult<GetUserDto?>> GetUserById(int id);
+        #region [- GetByIdUser() -]
+        Task<ServiceResult<GetUserDto?>> GetByIdUser(int id);
         #endregion
 
-        #region [- GetUserByEmail() -]
-        Task<ServiceResult<GetUserDto?>> GetUserByEmail(string email);
+        #region [- GetByEmailUser() -]
+        Task<ServiceResult<GetUserDto?>> GetByEmailUser(string email);
         #endregion
 
-        #region [- Login() -]
-        Task<ServiceResult<LoginResponseUserDto>> Login(LoginUserDto loginUserDto );
+        #region [- LoginUser() -]
+        Task<ServiceResult<LoginResponseUserDto>> LoginUser(LoginUserDto loginUserDto );
 
         #endregion    
     }

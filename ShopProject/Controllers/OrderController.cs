@@ -25,7 +25,7 @@ namespace ShopProject.Api.Controllers
         [HttpPut("{id:int}",Name = "PutOrder")]
         public async Task<IActionResult> Put([FromRoute]int id,[FromBody] PutOrderDto putOrderDto)
         {
-            var result = await _orderService.Put(id,putOrderDto);
+            var result = await _orderService.PutOrder(id,putOrderDto);
             return result.ToActionResult();
         }
         #endregion
@@ -34,7 +34,7 @@ namespace ShopProject.Api.Controllers
         [HttpPost(Name = "PostOrder")]
         public async Task<IActionResult> Post([FromBody] PostOrderDto postOrderDto)
         {
-            var result = await _orderService.Post(postOrderDto);
+            var result = await _orderService.PostOrder(postOrderDto);
             return result.ToActionResult();
         }
         #endregion
@@ -43,7 +43,7 @@ namespace ShopProject.Api.Controllers
         [HttpDelete("{Id:int}", Name = "DeleteOrder")]
         public async Task<IActionResult> Delete([FromRoute]DeleteOrderDto deleteOrderDto)
         {
-            var result = await _orderService.Delete(deleteOrderDto);
+            var result = await _orderService.DeleteOrder(deleteOrderDto);
             return result.ToActionResult();
         }
         #endregion 
@@ -52,7 +52,7 @@ namespace ShopProject.Api.Controllers
         [HttpGet("{id:int}", Name = "GetByIdOrder")]
         public async Task<IActionResult> GetByIdOrder([FromRoute]int id)
         {
-            var result = await _orderService.GetOrderById(id);
+            var result = await _orderService.GetByIdOrder(id);
             return result.ToActionResult();
         }
         #endregion
@@ -71,7 +71,7 @@ namespace ShopProject.Api.Controllers
         [HttpGet("user/{userId:int}", Name= "GetByUserIdOrder")]
         public async Task<IActionResult > GetByUserIdOrder( [FromRoute]int userId)
         {
-            var result = await _orderService.GetOrdersByUserId(userId);
+            var result = await _orderService.GetByUserIdOrders(userId);
             return result.ToActionResult();
         }
         #endregion
@@ -81,7 +81,7 @@ namespace ShopProject.Api.Controllers
         [HttpGet("status/{status}", Name = "GetByStatusOrder")]
         public async Task<IActionResult> GetByStatusOrder([FromRoute]OrderStatus status)
         {
-            var result = await _orderService.GetOrdersByStatus(status);
+            var result = await _orderService.GetByStatusOrders(status);
             return result.ToActionResult();
         }
         #endregion

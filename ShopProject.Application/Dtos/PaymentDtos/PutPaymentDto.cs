@@ -9,7 +9,6 @@ namespace ShopProject.Application.Dtos.PaymentDtos
 {
     public class PutPaymentDto
     {
-        [EnumDataType(typeof(PaymentStatus))]
         public PaymentStatus Status { get; set; }
     }
 }

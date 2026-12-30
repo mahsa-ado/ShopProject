@@ -24,8 +24,8 @@ namespace ShopProject.Application.Services
         }
         #endregion
 
-        #region [- Post() -]
-        public async Task<ServiceResult<GetShoppingCartDto>> Post()
+        #region [- PostShoppingCart() -]
+        public async Task<ServiceResult<GetShoppingCartDto>> PostShoppingCart()
         {
             var userId = _currentUserService.UserId;
             if (userId is null || userId <= 0)
@@ -46,16 +46,16 @@ namespace ShopProject.Application.Services
                     }
 
                     cart = new ShoppingCart { UserId = userId.Value };
-                    await _shoppingCartRepository.InsertItemInShoppingCart(cart);
+                    await _shoppingCartRepository.Insert(cart);
 
                     return ServiceResult<GetShoppingCartDto>.Created(ToDto(cart));
                 },
                 result => result.IsSuccess);
         }
         #endregion
-        
-        #region [- Delete() -]
-        public async Task<ServiceResult<GetShoppingCartDto>> Delete( DeleteShoppingCartDto deleteShoppingCartDto)
+
+        #region [- DeleteShoppingCart() -]
+        public async Task<ServiceResult<GetShoppingCartDto>> DeleteShoppingCart( DeleteShoppingCartDto deleteShoppingCartDto)
         {
             if (deleteShoppingCartDto is null || deleteShoppingCartDto.Id <= 0)
             {
@@ -75,14 +75,14 @@ namespace ShopProject.Application.Services
                     "Only the cart owner can access this shopping cart.");
             }
 
-            await _shoppingCartRepository.DeleteItemInShoppingCart(shoppingCart);
+            await _shoppingCartRepository.Delete(shoppingCart);
 
             return ServiceResult<GetShoppingCartDto>.Success(ToDto(shoppingCart));
         }
         #endregion
 
-        #region [- GetShoppingCartById() -]
-        public async Task<ServiceResult<GetShoppingCartDto?>> GetShoppingCartById(int id)
+        #region [- GetByIdShoppingCart() -]
+        public async Task<ServiceResult<GetShoppingCartDto?>> GetByIdShoppingCart(int id)
         {
             if (id <= 0)
             {

@@ -92,7 +92,7 @@ namespace ShopProject.Application.Services
                         PaymentDate = DateTime.UtcNow
                     };
 
-                    await _paymentRepository.InsertPayment(payment);
+                    await _paymentRepository.Insert(payment);
 
                     return ServiceResult<GetPaymentDto>.Created(ToDto(payment));
                 },
@@ -102,8 +102,8 @@ namespace ShopProject.Application.Services
 
         #endregion
         // در پروژه واقعی توسط درگاه پرداخت مشخص میشود
-        #region [- PutPaymentStatus() -]
-        public async Task<ServiceResult<GetPaymentDto>> PutPaymentStatus(int id, PutPaymentDto putPaymentDto)
+        #region [- PutStatusPayment() -]
+        public async Task<ServiceResult<GetPaymentDto>> PutStatusPayment(int id, PutPaymentDto putPaymentDto)
         {
             if (putPaymentDto is null)
             {
@@ -154,7 +154,7 @@ namespace ShopProject.Application.Services
                 }
 
                 payment.Status = putPaymentDto.Status;
-                await _paymentRepository.UpdatePaymentStatus(payment);
+                await _paymentRepository.Update(payment);
 
                 return ServiceResult<GetPaymentDto>.Success(ToDto(payment));
             },
@@ -164,9 +164,9 @@ namespace ShopProject.Application.Services
 
         #endregion
 
-        #region [- GetPaymentById() -]
+        #region [- GetByIdPayment() -]
 
-        public async Task<ServiceResult<GetPaymentDto>> GetPaymentById(int id)
+        public async Task<ServiceResult<GetPaymentDto>> GetByIdPayment(int id)
         {
             if (id <= 0)
             {
@@ -198,8 +198,8 @@ namespace ShopProject.Application.Services
 
         #endregion
 
-        #region [- GetPaymentsByUserId() -]
-        public async Task<ServiceResult<List<GetPaymentDto>>> GetPaymentsByUserId(int userId)
+        #region [- GetByUserIdPayments() -]
+        public async Task<ServiceResult<List<GetPaymentDto>>> GetByUserIdPayments(int userId)
         {
             if (userId <= 0)
             {
@@ -233,6 +233,7 @@ namespace ShopProject.Application.Services
 
         #endregion
 
+        #region [- ToDto() -]
         private static GetPaymentDto ToDto(Payment payment)
         {
             return new GetPaymentDto
@@ -243,6 +244,7 @@ namespace ShopProject.Application.Services
                 Status = payment.Status,
                 PaymentDate = payment.PaymentDate
             };
-        }
+        } 
+        #endregion
     }
 }

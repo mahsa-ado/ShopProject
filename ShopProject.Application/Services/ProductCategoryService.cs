@@ -22,8 +22,8 @@ namespace ShopProject.Application.Services
         }
         #endregion
 
-        #region [- Put() -]
-        public async Task<ServiceResult<GetProductCategoryDto>> Put(int id,PutProductCategoryDto putProductCategoryDto)
+        #region [- PutProductCategory() -]
+        public async Task<ServiceResult<GetProductCategoryDto>> PutProductCategory(int id,PutProductCategoryDto putProductCategoryDto)
         {
             if (putProductCategoryDto is null)
             {
@@ -61,8 +61,8 @@ namespace ShopProject.Application.Services
         }
         #endregion
 
-        #region [- Delete() -]
-        public async Task<ServiceResult<GetProductCategoryDto>> Delete(DeleteProductCategoryDto deleteProductCategoryDto)
+        #region [- DeleteProductCategory() -]
+        public async Task<ServiceResult<GetProductCategoryDto>> DeleteProductCategory(DeleteProductCategoryDto deleteProductCategoryDto)
         {
             if (deleteProductCategoryDto.Id <= 0)
             {
@@ -96,8 +96,8 @@ namespace ShopProject.Application.Services
         }
         #endregion
 
-        #region [- Post() -]
-        public async Task<ServiceResult<GetProductCategoryDto>> Post(PostProductCategoryDto postProductCategoryDto)
+        #region [- PostProductCategory() -]
+        public async Task<ServiceResult<GetProductCategoryDto>> PostProductCategory(PostProductCategoryDto postProductCategoryDto)
         {
             if (postProductCategoryDto is null)
             {
@@ -149,8 +149,8 @@ namespace ShopProject.Application.Services
         }
         #endregion
 
-        #region [- GetProductCategoryById() -]
-        public async Task<ServiceResult<GetProductCategoryDto?>> GetProductCategoryById(int id)
+        #region [- GetByIdProductCategory() -]
+        public async Task<ServiceResult<GetProductCategoryDto?>> GetByIdProductCategory(int id)
         {
             if (id <= 0)
             {

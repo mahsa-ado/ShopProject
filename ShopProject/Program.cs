@@ -40,7 +40,7 @@ builder.Services.AddScoped<IShoppingCartRepository, ShoppingCartRepository>();
 builder.Services.AddScoped<IShoppingCartService, ShoppingCartService>();
 builder.Services.AddScoped<IPaymentRepository, PaymentRepository>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
-builder.Services.AddScoped<ICurrentUserService,CurrentUserService>();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddHttpContextAccessor();
@@ -87,8 +87,18 @@ builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 
 
 var app = builder.Build();
+
 // Seed data
-await DataSeeder.SeedAsync(app.Services);
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+
+    var context = services.GetRequiredService<ProjectDbContext>();
+    var hasher = services.GetRequiredService<IPasswordHasher<User>>();
+
+    await context.Database.MigrateAsync();
+    await DataSeeder.SeedAdminAsync(context, hasher);
+}
 
 if (app.Environment.IsDevelopment())
 {
@@ -100,4 +110,3 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.Run();
-

@@ -24,7 +24,7 @@ namespace ShopProject.Api.Controllers
         [HttpPut("{id:int}",Name = "PutProduct")]
         public async Task<IActionResult> PutProduct([FromRoute]int id,[FromBody] PutProductDto putProductDto)
         {
-            var result = await _productApplicationService.Put( id,putProductDto);
+            var result = await _productApplicationService.PutProduct( id,putProductDto);
 
             return result.ToActionResult();
         }
@@ -35,7 +35,7 @@ namespace ShopProject.Api.Controllers
         [HttpDelete("{Id:int}",Name ="DeleteProduct")]
         public async Task<IActionResult> DeleteProduct([FromRoute]DeleteProductDto deleteProductDto)
         {
-            var result = await _productApplicationService.Delete(deleteProductDto);
+            var result = await _productApplicationService.DeleteProduct(deleteProductDto);
             return result.ToActionResult();
         }
         #endregion
@@ -45,7 +45,7 @@ namespace ShopProject.Api.Controllers
         [HttpPost(Name ="PostProduct")]
         public  async Task<IActionResult> PostProduct([FromBody]PostProductDto postProductDto)
         {
-            var result = await _productApplicationService.Post(postProductDto);
+            var result = await _productApplicationService.PostProduct(postProductDto);
             return result.ToActionResult() ;
         }
         #endregion
@@ -67,7 +67,7 @@ namespace ShopProject.Api.Controllers
 
         public async Task<IActionResult> GetByIdProduct([FromRoute]int id)
         {
-            var result = await _productApplicationService.GetProductById(id);
+            var result = await _productApplicationService.GetByIdProduct(id);
 
             return result.ToActionResult();
         }

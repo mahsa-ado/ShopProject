@@ -23,7 +23,7 @@ namespace ShopProject.Api.Controllers
         [HttpPost(Name = "PostShoppingCart")]
         public async Task<IActionResult> PostShoppingCart()
         {
-            var result = await _shoppingCartService.Post();
+            var result = await _shoppingCartService.PostShoppingCart();
             return result.ToActionResult();
         }
         #endregion
@@ -34,7 +34,7 @@ namespace ShopProject.Api.Controllers
         {
             
 
-            var result = await _shoppingCartService.Delete(deleteShoppingCartDto);
+            var result = await _shoppingCartService.DeleteShoppingCart(deleteShoppingCartDto);
             return result.ToActionResult();
         }
         #endregion
@@ -43,7 +43,7 @@ namespace ShopProject.Api.Controllers
         [HttpGet("{id:int}", Name = "GetByIdShoppingCart")]
         public async Task<IActionResult> GetByIdShoppingCart([FromRoute]int id)
         {
-            var result = await _shoppingCartService.GetShoppingCartById(id);
+            var result = await _shoppingCartService.GetByIdShoppingCart(id);
             return result.ToActionResult();
         }
         #endregion

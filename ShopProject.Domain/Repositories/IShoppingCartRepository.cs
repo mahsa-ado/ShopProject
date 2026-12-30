@@ -4,23 +4,25 @@ namespace ShopProject.Domain.Repositories
 {
     public interface IShoppingCartRepository
     {
-        #region [- InsertItemInShoppingCart() -]
-        Task InsertItemInShoppingCart(ShoppingCart shoppingCart);
+        #region [- Insert() -]
+        Task Insert(ShoppingCart shoppingCart);
         #endregion
 
-        #region [- UpdateShoppingCart() -]
-        Task UpdateShoppingCart(ShoppingCart shoppingCart);
+        #region [- Update() -]
+        Task Update(ShoppingCart shoppingCart);
         #endregion
 
-        #region [- DeleteItemInShoppingCart() -]
-        Task DeleteItemInShoppingCart(ShoppingCart shoppingCart);
+        #region [- Delete() -]
+        Task Delete(ShoppingCart shoppingCart);
         #endregion
 
         #region [- SelectShoppingCartById() -]
         Task<ShoppingCart?> SelectShoppingCartById(int id);
         #endregion
 
+        #region [- SelectShoppingCartByUserId() -]
         Task<ShoppingCart?> SelectShoppingCartByUserId(int userId);
 
+        #endregion
     }
 }

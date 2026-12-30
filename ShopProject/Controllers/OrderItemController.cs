@@ -24,7 +24,7 @@ namespace ShopProject.Api.Controllers
         [HttpGet("{id:int}", Name = "GetOrderItemById")]
         public async Task<IActionResult> GetOrderItemById([FromRoute] int id)
         {
-            var result = await _orderItemService.GetOrderItemById(id);
+            var result = await _orderItemService.GetByIdOrderItem(id);
             return result.ToActionResult();
         }
         #endregion
@@ -43,7 +43,7 @@ namespace ShopProject.Api.Controllers
         [HttpGet("order/{orderId:int}", Name = "GetOrderItemsByOrderId")]
         public async Task<IActionResult> GetOrderItemsByOrderId([FromRoute] int orderId)
         {
-            var result = await _orderItemService.GetOrderItemsByOrderId(orderId);
+            var result = await _orderItemService.GetByOrderIdOrderItems(orderId);
             return result.ToActionResult();
         }
         #endregion

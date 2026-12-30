@@ -5,24 +5,24 @@ namespace ShopProject.Application.Contracts
 
     public interface IProductCategoryService
     {
-        #region [- Put() -]
-        Task<ServiceResult<GetProductCategoryDto>> Put(int id, PutProductCategoryDto putProductCategoryDto);
+        #region [- PutProductCategory() -]
+        Task<ServiceResult<GetProductCategoryDto>> PutProductCategory(int id, PutProductCategoryDto putProductCategoryDto);
         #endregion
 
-        #region [- Delete() -]
-        Task<ServiceResult<GetProductCategoryDto>> Delete(DeleteProductCategoryDto deleteProductCategoryDto);
+        #region [- DeleteProductCategory() -]
+        Task<ServiceResult<GetProductCategoryDto>> DeleteProductCategory(DeleteProductCategoryDto deleteProductCategoryDto);
         #endregion
 
-        #region [- Post() -]
-        Task<ServiceResult<GetProductCategoryDto>> Post(PostProductCategoryDto postProductCategoryDto);
+        #region [- PostProductCategory() -]
+        Task<ServiceResult<GetProductCategoryDto>> PostProductCategory(PostProductCategoryDto postProductCategoryDto);
         #endregion
 
         #region [- GetAllProductCategories() -]
         Task<ServiceResult<List<GetProductCategoryDto>>> GetAllProductCategories();
         #endregion
 
-        #region [- GetProductCategoryById() -]
-        Task<ServiceResult<GetProductCategoryDto?>> GetProductCategoryById(int id);
+        #region [- GetByIdProductCategory() -]
+        Task<ServiceResult<GetProductCategoryDto?>> GetByIdProductCategory(int id);
         #endregion
     }
 }

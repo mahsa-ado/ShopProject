@@ -16,8 +16,8 @@ namespace ShopProject.Infrastructure.Persistence.Repositories
         }
         #endregion
 
-        #region [- InsertUser() -]
-        public async Task InsertUser(User user)
+        #region [- Insert() -]
+        public async Task Insert(User user)
         {
             try
             {
@@ -31,8 +31,8 @@ namespace ShopProject.Infrastructure.Persistence.Repositories
         }
         #endregion
 
-        #region [- UpdateUser() -]
-        public async Task UpdateUser(User user)
+        #region [- Update() -]
+        public async Task Update(User user)
         {
             try
             {
@@ -46,8 +46,8 @@ namespace ShopProject.Infrastructure.Persistence.Repositories
         }
         #endregion
 
-        #region [- DeleteUser() -]
-        public async Task DeleteUser(User user)
+        #region [- Delete() -]
+        public async Task Delete(User user)
         {
             try
             {

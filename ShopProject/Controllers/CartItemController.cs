@@ -56,7 +56,7 @@ namespace ShopProject.Api.Controllers
         [HttpGet("{id:int}", Name = "GetByIdCartItem")]
         public async Task<IActionResult> GetByIdCartItem([FromRoute] int id)
         {
-            var result = await _cartItemService.GetCartItemsById(id);
+            var result = await _cartItemService.GetByIdCartItems(id);
             return result.ToActionResult();
         }
         #endregion
@@ -65,7 +65,7 @@ namespace ShopProject.Api.Controllers
         [HttpGet("cart/{cartId:int}", Name = "GetByCartIdCartItem")]
         public async Task<IActionResult> GetByCartIdCartItem([FromRoute] int cartId)
         {
-            var result = await _cartItemService.GetCartItemsByCartId(cartId);
+            var result = await _cartItemService.GetByShoppingCartIdCartItems(cartId);
             return result.ToActionResult();
         }
         #endregion

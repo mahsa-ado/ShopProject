@@ -17,12 +17,12 @@ namespace ShopProject.Application.Contracts
         Task<ServiceResult<GetCartItemDto>> DeleteCartItem(DeleteCartItemDto deleteCartItemDto);
         #endregion
 
-        #region [- GetCartItemsById() -]
-        Task<ServiceResult<GetCartItemDto>> GetCartItemsById(int id);
+        #region [- GetByIdCartItems() -]
+        Task<ServiceResult<GetCartItemDto>> GetByIdCartItems(int id);
         #endregion
 
-        #region [- GetCartItemsByCartId() -]
-        Task<ServiceResult<List<GetCartItemDto>>> GetCartItemsByCartId(int cartId);
+        #region [- GetByShoppingCartIdCartItems() -]
+        Task<ServiceResult<List<GetCartItemDto>>> GetByShoppingCartIdCartItems(int cartId);
         #endregion
 
     }

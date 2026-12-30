@@ -45,8 +45,8 @@ namespace ShopProject.Application.Services
         }
         #endregion
 
-        #region [- Put() -]
-        public async Task<ServiceResult<GetOrderDto>> Put(int id, PutOrderDto putOrderDto)
+        #region [- PutOrder() -]
+        public async Task<ServiceResult<GetOrderDto>> PutOrder(int id, PutOrderDto putOrderDto)
         {
             if (putOrderDto is null || id <= 0)
             {
@@ -85,15 +85,15 @@ namespace ShopProject.Application.Services
         }
         #endregion
 
-        #region [- Post() -]
-        public async Task<ServiceResult<GetOrderDto>> Post(PostOrderDto postOrderDto)
+        #region [- PostOrder() -]
+        public async Task<ServiceResult<GetOrderDto>> PostOrder(PostOrderDto postOrderDto)
         {
             if (postOrderDto is null)
             {
                 return ServiceResult<GetOrderDto>.BadRequest("Order data was not provided.");
             }
 
-            if (postOrderDto.CartId <= 0)
+            if (postOrderDto.ShoppingCartId <= 0)
             {
                 return ServiceResult<GetOrderDto>.BadRequest("The shopping cart ID is invalid.");
             }
@@ -105,7 +105,7 @@ namespace ShopProject.Application.Services
             }
             async Task<ServiceResult<GetOrderDto>> RunCheckout()
             {
-                return await CheckoutCart(postOrderDto.CartId, userId.Value);
+                return await CheckoutCart(postOrderDto.ShoppingCartId, userId.Value);
             }
 
             bool ShouldCommit(ServiceResult<GetOrderDto> result)
@@ -131,7 +131,7 @@ namespace ShopProject.Application.Services
                 return ServiceResult<GetOrderDto>.Forbidden("Only the cart owner can check out this cart.");
             }
 
-            var cartItems = await _cartItemRepository.SelectCartItemsByCartId(cart.Id);
+            var cartItems = await _cartItemRepository.SelectByCartIdCartItems(cart.Id);
             if (cartItems.Count == 0)
             {
                 return ServiceResult<GetOrderDto>.BadRequest("The shopping cart is empty.");
@@ -188,7 +188,7 @@ namespace ShopProject.Application.Services
 
                 foreach (var item in items)
                 {
-                    await _cartItemRepository.DeleteCartItem(item);
+                    await _cartItemRepository.Delete(item);
                 }
             }
 
@@ -197,8 +197,8 @@ namespace ShopProject.Application.Services
         #endregion 
         #endregion
 
-        #region [- Delete() -]
-        public async Task<ServiceResult<GetOrderDto>> Delete(DeleteOrderDto deleteOrderDto)
+        #region [- DeleteOrder() -]
+        public async Task<ServiceResult<GetOrderDto>> DeleteOrder(DeleteOrderDto deleteOrderDto)
         {
             if (deleteOrderDto is null || deleteOrderDto.Id <= 0)
             {
@@ -253,8 +253,8 @@ namespace ShopProject.Application.Services
         }
         #endregion
 
-        #region [- GetOrderById() -]
-        public async Task<ServiceResult<GetOrderDto?>> GetOrderById(int id)
+        #region [- GetByIdOrder() -]
+        public async Task<ServiceResult<GetOrderDto?>> GetByIdOrder(int id)
 
         {
 
@@ -295,8 +295,8 @@ namespace ShopProject.Application.Services
         }
         #endregion
 
-        #region [- GetOrdersByUserId() -]
-        public async Task<ServiceResult<List<GetOrderDto>>> GetOrdersByUserId(int userId)
+        #region [- GetByUserIdOrders() -]
+        public async Task<ServiceResult<List<GetOrderDto>>> GetByUserIdOrders(int userId)
         {
             if (userId <= 0) 
             {
@@ -315,8 +315,8 @@ namespace ShopProject.Application.Services
         }
         #endregion
 
-        #region [- GetOrdersByStatus() -]
-        public async Task<ServiceResult<List<GetOrderDto>>> GetOrdersByStatus(OrderStatus status)
+        #region [- GetByStatusOrders() -]
+        public async Task<ServiceResult<List<GetOrderDto>>> GetByStatusOrders(OrderStatus status)
         {
             if (!_currentUserService.IsAdmin)
             {

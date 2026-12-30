@@ -36,7 +36,7 @@ namespace ShopProject.Application.Services
         }
         #endregion
 
-        #region [- Post() -]
+        #region [- PostUser() -]
         public async Task<ServiceResult<GetUserDto>> PostUser(PostUserDto postUserDto)
         {
             if (postUserDto is null)
@@ -85,7 +85,7 @@ namespace ShopProject.Application.Services
 
             user.Password = _passwordHasher.HashPassword(user, postUserDto.Password);
 
-            await _userRepository.InsertUser(user);
+            await _userRepository.Insert(user);
 
             var userDto = new GetUserDto
             {
@@ -129,7 +129,7 @@ namespace ShopProject.Application.Services
                 return ServiceResult<GetUserDto>
                     .BadRequest("A user with this email already exists.");
             }
-            await _userRepository.UpdateUser(user);
+            await _userRepository.Update(user);
 
             var userDto = new GetUserDto
             {
@@ -173,7 +173,7 @@ namespace ShopProject.Application.Services
             };
            
 
-            await _userRepository.DeleteUser(user);
+            await _userRepository.Delete(user);
 
             return ServiceResult<GetUserDto>.Success(userDto);
         }
@@ -203,12 +203,12 @@ namespace ShopProject.Application.Services
         }
         #endregion
 
-        #region [- GetUserById() -]
-        public async Task<ServiceResult<GetUserDto?>> GetUserById(int id)
+        #region [- GetByIdUser() -]
+        public async Task<ServiceResult<GetUserDto?>> GetByIdUser(int id)
         {
             if (!_currentUserService.CanAccess(id))
             {
-                return ServiceResult<GetUserDto>.Forbidden("You are not allowed to access this user.");
+                return ServiceResult<GetUserDto?>.Forbidden("You are not allowed to access this user.");
             }
 
             if (id <= 0)
@@ -235,8 +235,8 @@ namespace ShopProject.Application.Services
         }
         #endregion
 
-        #region [- GetUserByEmail() -]
-        public async Task<ServiceResult<GetUserDto?>> GetUserByEmail(string email)
+        #region [- GetByEmailUser() -]
+        public async Task<ServiceResult<GetUserDto?>> GetByEmailUser(string email)
         {
             if (string.IsNullOrWhiteSpace(email))
             {
@@ -262,8 +262,8 @@ namespace ShopProject.Application.Services
         }
         #endregion
 
-        #region [- Login() -]
-        public async Task<ServiceResult<LoginResponseUserDto>> Login(LoginUserDto loginUserDto)
+        #region [- LoginUser() -]
+        public async Task<ServiceResult<LoginResponseUserDto>> LoginUser(LoginUserDto loginUserDto)
 
         {
             if (loginUserDto is null)

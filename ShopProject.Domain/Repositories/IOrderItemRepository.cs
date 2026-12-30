@@ -24,7 +24,7 @@ namespace ShopProject.Domain.Repositories
         Task<List<OrderItem>> SelectAllOrderItems();
         #endregion
 
-        #region [- SelectOrderItemsByOrderId() -]
+        #region [- SelectByOrderIdOrderItems() -]
         Task<List<OrderItem>> SelectOrderItemsByOrderId(int orderId);
         #endregion
 

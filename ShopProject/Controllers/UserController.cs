@@ -73,7 +73,7 @@ namespace ShopProject.Api.Controllers
         public async Task<IActionResult> GetUserById([FromRoute]int id)
         { 
 
-            var result = await _userService.GetUserById(id);
+            var result = await _userService.GetByIdUser(id);
 
             return result.ToActionResult();
         }
@@ -85,7 +85,7 @@ namespace ShopProject.Api.Controllers
         public async Task<IActionResult> GetUserByEmail(
             [FromQuery] string email)
         {
-            var result = await _userService.GetUserByEmail(email);
+            var result = await _userService.GetByEmailUser(email);
 
             return result.ToActionResult();
         }
@@ -96,7 +96,7 @@ namespace ShopProject.Api.Controllers
         [HttpPost("login",Name = "Login")]
         public async Task<IActionResult> Login([FromBody] LoginUserDto loginUserDto)
         {
-            var result = await _userService.Login(loginUserDto);
+            var result = await _userService.LoginUser(loginUserDto);
 
             return result.ToActionResult();
         } 

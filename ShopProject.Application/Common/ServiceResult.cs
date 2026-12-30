@@ -17,7 +17,6 @@ namespace ShopProject.Application.Common
         public int StatusCode { get; }
         public T? Data { get; }
         public string? Message { get; }
-
         public static ServiceResult<T> Success(T data, string? message = null)
             => new(true, (int)HttpStatusCode.OK, data, message);
 
@@ -61,3 +60,4 @@ namespace ShopProject.Application.Common
         }
     }
 }
+

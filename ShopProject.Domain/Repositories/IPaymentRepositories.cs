@@ -6,15 +6,15 @@ namespace ShopProject.Domain.Services.Contracts
 {
     public interface IPaymentRepository
     {
-        #region [- InsertPayment() -]
+        #region [- Insert() -]
 
-        Task InsertPayment(Payment payment);
+        Task Insert(Payment payment);
 
         #endregion
 
-        #region [- UpdatePaymentStatus() -]
+        #region [- Update() -]
 
-        Task UpdatePaymentStatus(Payment payment);
+        Task Update(Payment payment);
 
         #endregion
 

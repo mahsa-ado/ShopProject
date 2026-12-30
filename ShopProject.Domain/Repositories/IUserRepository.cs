@@ -4,16 +4,16 @@ namespace ShopProject.Domain.Repositories
 {
     public interface IUserRepository
     {
-        #region [- InsertUser() -]
-        Task InsertUser(User user);
+        #region [- Insert() -]
+        Task Insert(User user);
         #endregion
 
-        #region [- UpdateUser() -]
-        Task UpdateUser(User user);
+        #region [- Update() -]
+        Task Update(User user);
         #endregion
 
-        #region [- DeleteUser() -]
-        Task DeleteUser(User user);
+        #region [- Delete() -]
+        Task Delete(User user);
         #endregion
 
         #region [- SelectUserById() -]

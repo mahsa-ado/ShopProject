@@ -5,16 +5,16 @@ namespace ShopProject.Application.Contracts
 {
     public interface IOrderItemService
     {
-        #region [- GetOrderItemById() -]
-        Task<ServiceResult<GetOrderItemDto?>> GetOrderItemById(int id);
+        #region [- GetByIdOrderItem() -]
+        Task<ServiceResult<GetOrderItemDto?>> GetByIdOrderItem(int id);
         #endregion
 
         #region [- GetAllOrderItems() -]
         Task<ServiceResult<List<GetOrderItemDto>>> GetAllOrderItems();
         #endregion
 
-        #region [- GetOrderItemsByOrderId() -]
-        Task<ServiceResult<List<GetOrderItemDto>>> GetOrderItemsByOrderId(int orderId);
+        #region [- GetByOrderIdOrderItems() -]
+        Task<ServiceResult<List<GetOrderItemDto>>> GetByOrderIdOrderItems(int orderId);
         #endregion
     }
 }
