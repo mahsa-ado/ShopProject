@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using ShopProject.Application.Contracts;
 using ShopProject.Application.Dtos.PaymentDtos;
-using ShopProject.Application.Services;
+using ShopProject.Api.Extensions;
 using ShopProject.Domain.Entities.Users;
 
 namespace ShopProject.Api.Controllers

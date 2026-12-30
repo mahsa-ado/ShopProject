@@ -2,7 +2,6 @@ using ShopProject.Domain.Entities.Orders;
 using Microsoft.EntityFrameworkCore;
 using ShopProject.Domain.Enums;
 using ShopProject.Domain.Repositories;
-using ShopProject.Infrastructure.Persistence;
 
 
 namespace ShopProject.Infrastructure.Persistence.Repositories

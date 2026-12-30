@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ShopProject.Api.Extensions;
 using ShopProject.Application.Contracts;
 using ShopProject.Application.Dtos.CartItemDtos;
 

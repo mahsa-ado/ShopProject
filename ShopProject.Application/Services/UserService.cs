@@ -15,7 +15,6 @@ namespace ShopProject.Application.Services
     public class UserService : IUserService
     {
         private readonly IUserRepository _userRepository;
-        private readonly IOrderRepository _orderRepository;
         private readonly IPasswordHasher<User> _passwordHasher;
         private readonly IJwtTokenGenerator _jwtTokenGenerator;
         private readonly ICurrentUserService _currentUserService;
@@ -31,7 +30,6 @@ namespace ShopProject.Application.Services
             _userRepository = userRepository;
             _passwordHasher = passwordHasher;
             _jwtTokenGenerator = jwtTokenGenerator;
-            _orderRepository = orderRepository;
             _currentUserService = currentUserService;
         }
         #endregion
@@ -39,7 +37,7 @@ namespace ShopProject.Application.Services
         #region [- PostUser() -]
         public async Task<ServiceResult<GetUserDto>> PostUser(PostUserDto postUserDto)
         {
-            if (postUserDto is null)
+            if (postUserDto is null||postUserDto.Name==null||postUserDto.Password==null||postUserDto.Email==null)
             {
                 return ServiceResult<GetUserDto>
                     .BadRequest("User data was not provided.");
@@ -102,7 +100,7 @@ namespace ShopProject.Application.Services
         #region [- PutUser() -]
         public async Task<ServiceResult<GetUserDto>> PutUser(int id,PutUserDto putUserDto)
         {
-            if (id<=0||putUserDto is null)
+            if (id<=0||putUserDto is null||putUserDto.Name is null||putUserDto.Email is null)
             {
                 return ServiceResult<GetUserDto>
                     .BadRequest("User data was not provided.");

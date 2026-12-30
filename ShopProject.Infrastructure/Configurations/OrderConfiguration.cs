@@ -12,6 +12,7 @@ namespace ShopProject.Infrastructure.Configurations
 
             builder.Property(order => order.TotalPrice).HasPrecision(18, 2);
             builder.Property(order => order.Status).IsRequired();
+            builder.HasIndex(s => new { s.Id, s.Status }).IsUnique();
 
             builder.HasOne(order => order.User)
                 .WithMany()

@@ -27,7 +27,7 @@ namespace ShopProject.Application.Services
         #region [- PutProduct() -]
         public async Task<ServiceResult<GetProductDto>> PutProduct(int id,PutProductDto putProductDto)
         {
-            if (putProductDto is null)
+            if (putProductDto is null||putProductDto.Price<=0||putProductDto.Stock<=0)
             {
                 return ServiceResult<GetProductDto>.BadRequest("Product data was not provided.");
             }
@@ -111,7 +111,7 @@ namespace ShopProject.Application.Services
         #region [- PostProduct() -]
         public async Task<ServiceResult<GetProductDto>> PostProduct(PostProductDto postProductDto)
         {
-            if (postProductDto is null)
+            if (postProductDto is null||postProductDto.Price<=0||postProductDto.Stock<=0)
             {
                 return ServiceResult<GetProductDto>.BadRequest("Product data was not provided.");
             }

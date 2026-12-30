@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShopProject.Application.Contracts;
 using ShopProject.Application.Dtos.ShoppingCartDtos;
+using ShopProject.Api.Extensions;
+
 
 namespace ShopProject.Api.Controllers
 {

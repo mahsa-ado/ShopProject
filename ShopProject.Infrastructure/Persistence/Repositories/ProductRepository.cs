@@ -66,7 +66,7 @@ namespace ShopProject.Infrastructure.Persistence.Repositories
         {
             try
             {
-                return await _projectDbContext.Products.ToListAsync();
+                return await _projectDbContext.Products.AsNoTracking().ToListAsync();
 
             }
             catch

@@ -1,11 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
-
+using ShopProject.Api.Extensions;
+using Microsoft.AspNetCore.Authorization;
+using ShopProject.Application.Contracts;
+using ShopProject.Application.Dtos.ProductCategoryDtos;
+using ShopProject.Domain.Entities.Users;
 namespace ShopProject.Api.Controllers
 {
-    using Microsoft.AspNetCore.Authorization;
-    using ShopProject.Application.Contracts;
-    using ShopProject.Application.Dtos.ProductCategoryDtos;
-    using ShopProject.Domain.Entities.Users;
 
     [Authorize]
     [ApiController]

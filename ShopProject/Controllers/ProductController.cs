@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using ShopProject.Application.Common;
+using ShopProject.Api.Extensions;
 using ShopProject.Application.Contracts;
 using ShopProject.Application.Dtos.ProductDtos;
 using ShopProject.Domain.Entities.Users;

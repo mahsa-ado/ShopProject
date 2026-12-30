@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShopProject.Application.Contracts;
-using ShopProject.Application.Dtos.OrderItemDtos;
+using ShopProject.Api.Extensions;
 using ShopProject.Domain.Entities.Users;
 
 namespace ShopProject.Api.Controllers

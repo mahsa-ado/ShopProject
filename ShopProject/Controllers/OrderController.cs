@@ -4,7 +4,7 @@ using ShopProject.Domain.Enums;
 using ShopProject.Application.Dtos.OrderDtos;
 using Microsoft.AspNetCore.Authorization;
 using ShopProject.Domain.Entities.Users;
-using System.Security.Claims;
+using ShopProject.Api.Extensions;
 
 namespace ShopProject.Api.Controllers
 {

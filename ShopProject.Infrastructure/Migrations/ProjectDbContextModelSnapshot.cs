@@ -30,9 +30,6 @@ namespace ShopProject.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("ShoppingCartId")
-                        .HasColumnType("int");
-
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
@@ -45,9 +42,10 @@ namespace ShopProject.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ShoppingCartId");
-
                     b.HasIndex("UserId");
+
+                    b.HasIndex("Id", "Status")
+                        .IsUnique();
 
                     b.ToTable("Orders");
                 });
@@ -75,9 +73,10 @@ namespace ShopProject.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("OrderId");
-
                     b.HasIndex("ProductId");
+
+                    b.HasIndex("OrderId", "ProductId")
+                        .IsUnique();
 
                     b.ToTable("OrderItems");
                 });
@@ -163,10 +162,7 @@ namespace ShopProject.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("ProductCategories", t =>
-                        {
-                            t.HasCheckConstraint("CK_Users_Id_Positive", "[Id] >= 1");
-                        });
+                    b.ToTable("ProductCategories");
                 });
 
             modelBuilder.Entity("ShopProject.Domain.Entities.ShoppingCarts.CartItem", b =>
@@ -251,19 +247,11 @@ namespace ShopProject.Infrastructure.Migrations
 
             modelBuilder.Entity("ShopProject.Domain.Entities.Orders.Order", b =>
                 {
-                    b.HasOne("ShopProject.Domain.Entities.ShoppingCarts.ShoppingCart", "ShoppingCart")
-                        .WithMany()
-                        .HasForeignKey("ShoppingCartId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("ShopProject.Domain.Entities.Users.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
-
-                    b.Navigation("ShoppingCart");
 
                     b.Navigation("User");
                 });
@@ -271,13 +259,13 @@ namespace ShopProject.Infrastructure.Migrations
             modelBuilder.Entity("ShopProject.Domain.Entities.Orders.OrderItem", b =>
                 {
                     b.HasOne("ShopProject.Domain.Entities.Orders.Order", "Order")
-                        .WithMany()
+                        .WithMany("OrderItems")
                         .HasForeignKey("OrderId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("ShopProject.Domain.Entities.Products.Product", "Product")
-                        .WithMany()
+                        .WithMany("OrderItems")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -335,17 +323,32 @@ namespace ShopProject.Infrastructure.Migrations
             modelBuilder.Entity("ShopProject.Domain.Entities.ShoppingCarts.ShoppingCart", b =>
                 {
                     b.HasOne("ShopProject.Domain.Entities.Users.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
+                        .WithOne("ShoppingCart")
+                        .HasForeignKey("ShopProject.Domain.Entities.ShoppingCarts.ShoppingCart", "UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("ShopProject.Domain.Entities.Orders.Order", b =>
+                {
+                    b.Navigation("OrderItems");
+                });
+
+            modelBuilder.Entity("ShopProject.Domain.Entities.Products.Product", b =>
+                {
+                    b.Navigation("OrderItems");
+                });
+
             modelBuilder.Entity("ShopProject.Domain.Entities.ShoppingCarts.ShoppingCart", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("ShopProject.Domain.Entities.Users.User", b =>
+                {
+                    b.Navigation("ShoppingCart");
                 });
 #pragma warning restore 612, 618
         }

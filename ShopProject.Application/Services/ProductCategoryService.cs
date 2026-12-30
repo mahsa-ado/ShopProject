@@ -25,12 +25,7 @@ namespace ShopProject.Application.Services
         #region [- PutProductCategory() -]
         public async Task<ServiceResult<GetProductCategoryDto>> PutProductCategory(int id,PutProductCategoryDto putProductCategoryDto)
         {
-            if (putProductCategoryDto is null)
-            {
-                return ServiceResult<GetProductCategoryDto>.BadRequest("Category data was not provided.");
-            }
-
-            if ( id<=0)
+            if (putProductCategoryDto is null||putProductCategoryDto.CategoryName==null||id<=0)
             {
                 return ServiceResult<GetProductCategoryDto>.BadRequest("Category data was not provided.");
             }
@@ -99,7 +94,7 @@ namespace ShopProject.Application.Services
         #region [- PostProductCategory() -]
         public async Task<ServiceResult<GetProductCategoryDto>> PostProductCategory(PostProductCategoryDto postProductCategoryDto)
         {
-            if (postProductCategoryDto is null)
+            if (postProductCategoryDto is null||postProductCategoryDto.CategoryName==null)
             {
                 return ServiceResult<GetProductCategoryDto>.BadRequest("Category data was not provided.");
             }

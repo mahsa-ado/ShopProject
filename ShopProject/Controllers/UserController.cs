@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using ShopProject.Application.Contracts;
 using ShopProject.Application.Dtos.UserDtos;
 using ShopProject.Domain.Entities.Users;
-using System.Security.Claims;
+using ShopProject.Api.Extensions;
 
 namespace ShopProject.Api.Controllers
 {

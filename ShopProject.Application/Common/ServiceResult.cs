@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Mvc;
 using System.Net;
 
 namespace ShopProject.Application.Common
@@ -38,26 +37,7 @@ namespace ShopProject.Application.Common
         public static ServiceResult<T> Forbidden(string? message )
             => new(false, (int)HttpStatusCode.Forbidden, default, message);
 
-        public IActionResult ToActionResult()
-        {
-            if (StatusCode == (int)HttpStatusCode.NoContent)
-            {
-                return new NoContentResult();
-            }
-
-            if (IsSuccess)
-            {
-                return new ObjectResult(Data)
-                {
-                    StatusCode = StatusCode
-                };
-            }
-
-            return new ObjectResult(new { message = Message })
-            {
-                StatusCode = StatusCode
-            };
-        }
+        
     }
 }
 

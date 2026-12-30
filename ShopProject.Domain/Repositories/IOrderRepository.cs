@@ -1,7 +1,8 @@
+using ShopProject.Domain.Entities.Orders;
+using ShopProject.Domain.Enums;
+
 namespace ShopProject.Domain.Repositories
 {
-    using ShopProject.Domain.Entities.Orders;
-    using ShopProject.Domain.Enums;
 
     public interface IOrderRepository
     {
